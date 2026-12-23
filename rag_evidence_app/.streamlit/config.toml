@@ -1,0 +1,6 @@
+# Match work/run_local.py when launching app.py directly with Streamlit.
+[server]
+address = "127.0.0.1"
+
+[client]
+showSidebarNavigation = false

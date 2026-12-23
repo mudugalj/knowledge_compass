@@ -1,0 +1,23 @@
+# MAS 610 / 1003 reference tables
+
+Each table is a Parquet file in this folder. Use it for lookups, counts and lists.
+
+## taxonomy
+One row per cell of a regulatory report form.
+- `report`: report code such as B1, B2_1, D3_1_I. `report_name`: its title.
+- `cell`: the cell address on the form, for example C19. `section`, `row_label`, `column_header`: where the cell sits.
+- `xml_element` and `xml_path`: the XML element that carries the cell's value, and its full path.
+- `in_xsd`: whether that element exists in the XSD. `data_type`: its XSD data type (see xsd_enumerations).
+- `dimensions` and `dimensions_readable`: the dimension keys that qualify the value, as codes and in words.
+- `rule_ids`: validation rules that apply. `glossary_terms`: defined terms used by the cell.
+
+## template_formulas
+One row per calculated cell on the Excel form template.
+- `report`: report code. `cell`: cell address. `label`: the row label next to it.
+- `formula`: the Excel formula, for example `=SUM(C20:C27)`, which says how the cell is derived.
+
+## xsd_enumerations
+One row per allowed value of an XSD type.
+- `type`: the type name. `value`: the allowed code. `label` and `documentation`: its meaning, where given.
+
+Example: which reports contain more than 20 cells? `SELECT report, COUNT(*) FROM taxonomy GROUP BY report HAVING COUNT(*) > 20`.

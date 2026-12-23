@@ -1,0 +1,9 @@
+# Local secrets; keep real API keys out of source control and archives.
+.env
+
+# Derived local vectors, source text and run logs
+.rag_chroma/
+rag_runs*.jsonl
+__pycache__/
+.rag/
+.models/

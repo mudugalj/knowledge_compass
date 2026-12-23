@@ -1,0 +1,25 @@
+{
+  "cell_mappings": [
+    {
+      "cell_id": "B1_Amount",
+      "product_family": "LA",
+      "reporting_filters": {
+        "currency": "SGD",
+        "active": true
+      },
+      "sql_tiers": {
+        "tier0_lvl1": "SELECT amount FROM loans",
+        "tier1": "GROUP BY reporting_date"
+      },
+      "tables_used": [
+        "loans",
+        "accounts"
+      ],
+      "dimensions": [
+        "currency",
+        "reporting_date"
+      ],
+      "source_system": "MAS610_SAMPLE_FIXTURE"
+    }
+  ]
+}

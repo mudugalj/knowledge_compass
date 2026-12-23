@@ -1,0 +1,138 @@
+"""Question -> one read-only DuckDB query -> rows. The model is injected, so tests need no model.
+
+Safety, in order: only one SELECT/WITH statement, no file or system functions, a hard row limit,
+and a failed query is retried once with the database's own error message.
+"""
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+import duckdb
+
+MAX_ROWS = 50
+FORBIDDEN = re.compile(r"\b(attach|copy|export|install|load|pragma|set|call|create|insert|update|delete|drop|alter|"
+                       r"read_\w+|glob|write_\w+|httpfs)\b", re.I)
+Complete = Callable[[str], str]
+
+
+@dataclass
+class SqlResult:
+    sql: str
+    columns: list[str] = field(default_factory=list)
+    rows: list[tuple] = field(default_factory=list)
+    truncated: bool = False
+    error: str = ""
+
+    def as_text(self) -> str:
+        if self.error:
+            return f"The query could not be run: {self.error}"
+        head = "| " + " | ".join(self.columns) + " |\n| " + " | ".join("---" for _ in self.columns) + " |"
+        body = "\n".join("| " + " | ".join(format_value(v) for v in row) + " |" for row in self.rows)
+        note = f"\n(first {MAX_ROWS} rows shown)" if self.truncated else ""
+        return f"SQL: {self.sql}\n{head}\n{body}{note}" if self.rows else f"SQL: {self.sql}\nNo rows matched."
+
+
+def split_text(text: str):
+    """Undo `SqlResult.as_text`: return (sql, rows as dicts, note) or None if the text is not a SQL result."""
+    lines = text.split("\n")
+    if not lines[0].startswith("SQL: "):
+        return None
+    cells = [[c.strip() for c in line.strip().strip("|").split(" | ")] for line in lines[1:] if line.startswith("|")]
+    if len(cells) < 2:
+        return lines[0][5:], [], ""
+    names, body = cells[0], cells[2:]
+    note = lines[-1] if lines[-1].startswith("(first ") else ""
+    return lines[0][5:], [dict(zip(names, row)) for row in body], note
+
+
+def without_repeated_rows(answer: str, result_texts) -> str:
+    """Drop Markdown tables from an answer whose cells all come from a SQL result shown beside it."""
+    shown = {str(v).strip().lower() for text in result_texts if (parsed := split_text(text))
+             for row in parsed[1] for pair in row.items() for v in pair}
+    if not shown:
+        return answer
+    kept, block = [], []
+
+    def flush():
+        cells = [c.strip().lower() for line in block for c in line.strip().strip("|").split("|")
+                 if c.strip() and not set(c.strip()) <= set("-: ")]
+        if not (cells and all(c in shown for c in cells)):
+            kept.extend(block)
+        block.clear()
+
+    for line in answer.split("\n"):
+        if line.lstrip().startswith("|"):
+            block.append(line)
+        else:
+            flush()
+            kept.append(line)
+    flush()
+    return "\n".join(kept)
+
+
+def format_value(value) -> str:
+    return f"{value:,.2f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
+
+
+def extract_sql(reply: str) -> str:
+    """Take the query out of a model reply: fenced block first, otherwise the first SELECT/WITH."""
+    block = re.search(r"```(?:sql)?\s*(.*?)```", reply, re.S | re.I)
+    text = block.group(1) if block else reply
+    start = re.search(r"\b(select|with)\b", text, re.I)
+    return text[start.start():].strip().rstrip(";") if start else ""
+
+
+def check(sql: str) -> str:
+    """Return the query if it is safe to run, otherwise raise ValueError with a reason."""
+    if not sql:
+        raise ValueError("No SQL was produced.")
+    if ";" in sql:
+        raise ValueError("Only a single statement is allowed.")
+    if not re.match(r"\s*(select|with)\b", sql, re.I):
+        raise ValueError("Only SELECT queries are allowed.")
+    if FORBIDDEN.search(re.sub(r"'[^']*'", "''", sql)):
+        raise ValueError("That query uses a command that is not allowed.")
+    return sql
+
+
+def describe(db: duckdb.DuckDBPyConnection, tables: list[str], samples: int = 3) -> str:
+    parts = []
+    for name in tables:
+        columns = db.execute(f'DESCRIBE "{name}"').fetchall()
+        count = db.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
+        head = db.execute(f'SELECT * FROM "{name}" LIMIT {samples}').fetchall()
+        cols = ", ".join(f'"{c[0]}" {c[1]}' for c in columns)
+        parts.append(f'Table "{name}" ({count:,} rows): {cols}\nExample rows: {head}')
+    return "\n\n".join(parts)
+
+
+def prompt(question: str, schema: str, glossary: str, error: str = "", previous: str = "") -> str:
+    retry = f"\nYour previous query was:\n{previous}\nIt failed with: {error}\nFix it.\n" if error else ""
+    return (
+        "You write one DuckDB SQL query that answers the question. Use only the tables and columns below. "
+        f"Return a single SELECT inside a ```sql block and nothing else. Add LIMIT {MAX_ROWS} unless the query "
+        "is an aggregate. Double-quote identifiers. Match text values exactly as shown in the example rows. "
+        "If the question has several parts, answer all of them in ONE query, for example one scalar subquery per part. "
+        "Tables may be joined on columns that carry the same meaning, as the glossary describes.\n\n"
+        f"{schema}\n\n" + (f"Business glossary:\n{glossary}\n\n" if glossary else "") +
+        f"{retry}Question: {question}\n")
+
+
+def run(db: duckdb.DuckDBPyConnection, sql: str) -> SqlResult:
+    cursor = db.execute(check(sql))
+    rows = cursor.fetchmany(MAX_ROWS + 1)
+    return SqlResult(sql, [d[0] for d in cursor.description], rows[:MAX_ROWS], len(rows) > MAX_ROWS)
+
+
+def ask(question: str, db: duckdb.DuckDBPyConnection, tables: list[str], complete: Complete, glossary: str = "") -> SqlResult:
+    """Generate, validate and run. One retry that shows the model its error."""
+    schema = describe(db, tables)
+    sql, error = "", ""
+    for _ in range(2):
+        sql = extract_sql(complete(prompt(question, schema, glossary, error, sql)))
+        try:
+            return run(db, sql)
+        except (ValueError, duckdb.Error) as exc:
+            error = str(exc).splitlines()[0]
+    return SqlResult(sql, error=error)

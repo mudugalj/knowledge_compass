@@ -1,0 +1,165 @@
+{
+  "dataset_id": "mas610-foundation-fixtures-v1",
+  "synthetic": true,
+  "queries": [
+    {
+      "id": "fixture-pdf-title",
+      "query": "What is the title printed on the sample notice?",
+      "expected_output": {
+        "answer": "MAS610 Test Fixture: Reporting Level",
+        "sources": [
+          {
+            "document": "sample_notice.pdf",
+            "page_number": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-pdf-cover-fields",
+      "query": "Which two cover fields are named in the sample notice?",
+      "expected_output": {
+        "answer": "Reporting Level and Business Code.",
+        "sources": [
+          {
+            "document": "sample_notice.pdf",
+            "page_number": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-excel-report-level",
+      "query": "What reporting level is shown in the sample workbook?",
+      "expected_output": {
+        "answer": "Bank",
+        "sources": [
+          {
+            "document": "minimal.xlsx",
+            "sheet": "Report",
+            "cell": "C4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-excel-business-code",
+      "query": "What business code is entered in the sample workbook?",
+      "expected_output": {
+        "answer": "TST001",
+        "sources": [
+          {
+            "document": "minimal.xlsx",
+            "sheet": "Report",
+            "cell": "C5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-excel-formula",
+      "query": "Which formula calculates total assets in the sample workbook?",
+      "expected_output": {
+        "answer": "=SUM(Inputs!B2:B3)",
+        "sources": [
+          {
+            "document": "minimal.xlsx",
+            "sheet": "Report",
+            "cell": "C6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-xsd-root",
+      "query": "What is the root element declared in the sample XSD?",
+      "expected_output": {
+        "answer": "MAS610Submission",
+        "sources": [
+          {
+            "document": "sample_schema.xsd",
+            "xpath": "/MAS610Submission"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-xsd-reporting-level-values",
+      "query": "Which values are allowed for ReportingLevelType in the sample XSD?",
+      "expected_output": {
+        "answer": "Bank and MerchantBank.",
+        "sources": [
+          {
+            "document": "sample_schema.xsd",
+            "schema_type": "ReportingLevelType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-xsd-reporting-level-path",
+      "query": "Where is ReportingLevel declared in the sample XSD?",
+      "expected_output": {
+        "answer": "It is declared under MAS610SubmissionType.",
+        "sources": [
+          {
+            "document": "sample_schema.xsd",
+            "xpath": "/MAS610SubmissionType/ReportingLevel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-xml-reporting-level",
+      "query": "What reporting level is present in the sample XML?",
+      "expected_output": {
+        "answer": "Bank",
+        "sources": [
+          {
+            "document": "sample_submission.xml",
+            "xpath": "/MAS610Submission/ReportingLevel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-json-cell",
+      "query": "Which product family is mapped to cell B1_Amount?",
+      "expected_output": {
+        "answer": "LA",
+        "sources": [
+          {
+            "document": "sample_lineage.json",
+            "json_path": "$.cell_mappings[0]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-json-tables",
+      "query": "Which source tables are used by the B1_Amount mapping?",
+      "expected_output": {
+        "answer": "loans and accounts.",
+        "sources": [
+          {
+            "document": "sample_lineage.json",
+            "json_path": "$.cell_mappings[0]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-json-sql-tiers",
+      "query": "What SQL is recorded in tier0 and tier1 for B1_Amount?",
+      "expected_output": {
+        "answer": "tier0: SELECT amount FROM loans; tier1: GROUP BY reporting_date.",
+        "sources": [
+          {
+            "document": "sample_lineage.json",
+            "json_path": "$.cell_mappings[0]"
+          }
+        ]
+      }
+    }
+  ]
+}

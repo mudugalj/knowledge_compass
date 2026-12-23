@@ -1,0 +1,18 @@
+# Core RAG application, Streamlit UI, and standard connectors.
+streamlit>=1.50
+pypdf
+xlsxwriter
+pandas
+python-dotenv
+PyYAML>=6
+numpy
+duckdb>=1.4
+openpyxl
+pymysql
+# Structured files, slides and code lineage
+defusedxml==0.7.1
+ijson==3.6.0
+olefile==0.47
+tree-sitter==0.25.2
+tree-sitter-java==0.23.5
+tree-sitter-scala==0.26.15

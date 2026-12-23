@@ -1,0 +1,65 @@
+/* Navigation lives in the top tabs on all five pages. */
+[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="collapsedControl"] {display:none!important}
+/* Compact local workspace. Native Streamlit controls retain keyboard navigation. */
+.stApp {
+  --kb-bg:#f6f7f9; --kb-card:#fff; --kb-ink:#1d2433; --kb-muted:#626c80;
+  --kb-line:#e3e6ec; --kb-accent:#2f5bea; --kb-soft:#eaf0ff; --kb-subtle:#f7f8fb;
+  --kb-success:#167649; --kb-success-bg:#e6f5ec; --kb-cta:#2f5bea;
+  background:var(--kb-bg); color:var(--kb-ink);
+}
+.stApp:has(.kb-dark) {
+  --kb-bg:#11151d; --kb-card:#1b222e; --kb-ink:#e7ecf4; --kb-muted:#a3adbd;
+  --kb-line:#39475d; --kb-accent:#a9bbff; --kb-soft:#283550; --kb-subtle:#232c3a;
+  --kb-success:#83dfaa; --kb-success-bg:#1e3529; --kb-cta:#355bd8;
+}
+.stApp [data-testid="stHeader"] {background:var(--kb-bg)}
+.block-container {max-width:1280px; padding:3.7rem 24px 60px; font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.block-container [data-testid="stMarkdownContainer"] p,.block-container [data-testid="stText"] {font-size:14px;line-height:1.55}
+.block-container [data-testid="stCaptionContainer"] p {color:var(--kb-muted);font-size:12px}
+.block-container :is(h1,h2,h3,h4,[data-testid="stWidgetLabel"],[data-testid="stText"]) {color:var(--kb-ink)}
+.block-container h1 {font-size:1.28rem;letter-spacing:-.02em;padding:4px 0}
+.block-container h3 {font-size:1rem;padding:4px 0}
+.block-container [data-testid="stVerticalBlock"] {gap:.72rem}
+.st-key-kb_top {position:sticky;top:3.5rem;z-index:10;background:var(--kb-card);border:1px solid var(--kb-line);
+ border-radius:10px;padding:8px 14px;gap:6px!important;box-shadow:0 2px 5px #1d243305}
+.kb-brand {font-size:16px;font-weight:700;white-space:nowrap;margin-right:16px;color:var(--kb-ink)}
+.kb-brand small {font-size:12px;color:var(--kb-muted);font-weight:400;margin-left:5px}
+.kb-active {display:inline-block;color:var(--kb-accent);font-weight:600;background:var(--kb-soft);
+ font-size:14px;border-radius:6px;padding:7px 12px}
+.kb-status {color:var(--kb-success);background:var(--kb-success-bg);border-radius:99px;padding:5px 10px;font-size:12px}
+.st-key-kb_top [data-testid="stPageLink"] a {color:var(--kb-muted);border-radius:7px}
+.st-key-kb_top [data-testid="stPageLink"] a:hover {color:var(--kb-accent);background:var(--kb-soft)}
+.st-key-kb_top > div:has(.st-key-kb_theme),.st-key-kb_theme {margin-left:auto}
+.block-container :is(.st-key-dataset_panel,.st-key-question_panel,.st-key-answer_settings,.st-key-index_settings,
+ .st-key-rag_answer,.st-key-judge_panel,.st-key-source_panel,.st-key-welcome,.st-key-metric_panel,.st-key-review_panel,
+ [data-testid="stExpander"] details,[data-testid="stMetric"]) {
+ background:var(--kb-card);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:10px}
+.block-container [data-testid="stMetric"] {padding:9px 12px}
+.block-container [data-testid="stMetricValue"] {font-size:1.4rem;font-weight:650}
+.block-container :is([data-baseweb="input"],[data-baseweb="select"]>div,[data-baseweb="textarea"],textarea,input) {
+ background:var(--kb-card);color:var(--kb-ink);border-color:var(--kb-line);border-radius:7px}
+.block-container :is([data-baseweb="textarea"],[data-baseweb="input"],[data-baseweb="select"]>div):focus-within {
+ border-color:var(--kb-accent);box-shadow:0 0 0 2px var(--kb-soft)}
+.block-container button[kind="secondary"] {background:var(--kb-card);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:7px}
+.block-container button[kind="primary"] {background:var(--kb-cta);color:white;border:1px solid var(--kb-cta);border-radius:7px;font-weight:600}
+.block-container button[disabled] {opacity:.55}
+.block-container button:hover {border-color:var(--kb-accent)}
+.st-key-question_panel textarea {font-size:16px;line-height:1.45}
+.st-key-rag_answer p {line-height:1.8;overflow-wrap:anywhere}
+.st-key-rag_answer a[href^="#evidence-"] {display:inline-block;vertical-align:super;
+ font-size:11px;padding:2px 7px;margin:0 2px;border-radius:20px;background:var(--kb-soft);
+ color:var(--kb-accent);font-weight:650;line-height:1.5;text-decoration:none}
+.st-key-source_links a[href^="#evidence-"] {vertical-align:baseline;font-size:12px;margin:3px;padding:4px 9px}
+.st-key-rag_answer a[href^="#evidence-"]:hover {color:white;background:var(--kb-cta)}
+.rag-target {scroll-margin-top:9rem}
+.st-key-source_panel [class*="st-key-passage_"]:has(.rag-target:target) {
+ position:fixed; inset:0 0 0 auto; z-index:1000120; background:var(--kb-card);
+ width:min(560px,95vw);height:100dvh;overflow:auto;border-left:1px solid var(--kb-line);
+ box-shadow:-12px 0 42px #16233e30;padding:32px 24px;
+}
+@media(max-width:800px){
+ .block-container{padding-inline:13px}
+ .st-key-kb_top{position:relative;top:auto;gap:4px!important}
+ .kb-brand small,.kb-status{display:none}
+}
+

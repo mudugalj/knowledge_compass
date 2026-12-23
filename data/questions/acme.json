@@ -1,0 +1,329 @@
+{
+ "dataset_id": "acme-revenue-v1",
+ "synthetic": true,
+ "queries": [
+  {
+   "id": "acme-01",
+   "query": "Why did APAC revenue fall in 2024Q3 and by how much quarter on quarter?",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     },
+     {
+      "document": "quarterly_commentary.md"
+     }
+    ],
+    "facts": [
+     "16.7%",
+     "port strike"
+    ]
+   }
+  },
+  {
+   "id": "acme-02",
+   "query": "Which region missed its target in 2025Q2 and why?",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     },
+     {
+      "document": "quarterly_commentary.md"
+     }
+    ],
+    "facts": [
+     "Americas",
+     "contract"
+    ]
+   }
+  },
+  {
+   "id": "acme-03",
+   "query": "What was total revenue in 2025Q2 and how did it compare with the target?",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     },
+     {
+      "document": "board_report_2025Q2.pdf"
+     }
+    ],
+    "facts": [
+     "6,434",
+     "6,139"
+    ]
+   }
+  },
+  {
+   "id": "acme-04",
+   "query": "How is Services revenue recognised?",
+   "tags": [
+    "pdf"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "revenue_recognition_policy.pdf"
+     }
+    ],
+    "facts": [
+     "over time"
+    ]
+   }
+  },
+  {
+   "id": "acme-05",
+   "query": "Which product drove EMEA growth in 2025Q1 and what was behind it?",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     },
+     {
+      "document": "quarterly_commentary.md"
+     }
+    ],
+    "facts": [
+     "Controllers",
+     "Atlas-2"
+    ]
+   }
+  },
+  {
+   "id": "acme-06",
+   "query": "What is the total APAC revenue for 2024?",
+   "tags": [
+    "calculation"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     }
+    ],
+    "facts": [
+     "6,916"
+    ]
+   }
+  },
+  {
+   "id": "acme-07",
+   "query": "What is the name of the APAC supply recovery programme and when did it start?",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "quarterly_commentary.md"
+     },
+     {
+      "document": "board_report_2025Q2.pdf"
+     }
+    ],
+    "facts": [
+     "Operation Anchor",
+     "2024Q4"
+    ]
+   }
+  },
+  {
+   "id": "acme-08",
+   "query": "Compare Americas revenue with its target in 2025Q2.",
+   "tags": [
+    "table"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     }
+    ],
+    "facts": [
+     "2,273",
+     "2,299"
+    ]
+   }
+  },
+  {
+   "id": "acme-09",
+   "query": "Summarise 2025Q2: total revenue, versus target, and the fastest growing region.",
+   "tags": [
+    "multi-source"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "any_of": [
+       "revenue_by_quarter.xlsx",
+       "results_qoq.xlsx"
+      ]
+     },
+     {
+      "document": "board_report_2025Q2.pdf"
+     }
+    ],
+    "facts": [
+     "6,434",
+     "EMEA"
+    ]
+   }
+  },
+  {
+   "id": "acme-10",
+   "query": "What decisions is the board asked to make?",
+   "tags": [
+    "pdf"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "board_report_2025Q2.pdf"
+     }
+    ],
+    "facts": [
+     "Operation Anchor",
+     "Atlas-2"
+    ]
+   }
+  },
+  {
+   "id": "acme-13",
+   "query": "How many orders were placed in APAC in 2024Q3?",
+   "tags": [
+    "sql"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "transactions.parquet"
+     }
+    ],
+    "facts": [
+     "8,400"
+    ]
+   }
+  },
+  {
+   "id": "acme-14",
+   "query": "What was the total order value of EMEA Controllers orders in 2025Q1?",
+   "tags": [
+    "sql"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "transactions.parquet"
+     }
+    ],
+    "facts": [
+     "760,000"
+    ]
+   }
+  },
+  {
+   "id": "acme-15",
+   "query": "Which sales channel had the highest total order value in 2025Q2?",
+   "tags": [
+    "sql"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "transactions.parquet"
+     }
+    ],
+    "facts": [
+     "Direct"
+    ]
+   }
+  },
+  {
+   "id": "acme-16",
+   "query": "What is the average order value of Americas Services orders?",
+   "tags": [
+    "sql"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "transactions.parquet"
+     }
+    ],
+    "facts": [
+     "179.64"
+    ]
+   }
+  },
+  {
+   "id": "acme-17",
+   "query": "How many orders are in the order file in total, and what did EMEA Controllers orders add up to in 2025Q1?",
+   "tags": [
+    "sql"
+   ],
+   "expected_output": {
+    "sources": [
+     {
+      "document": "transactions.parquet"
+     }
+    ],
+    "facts": [
+     "151,200",
+     "760,000"
+    ]
+   }
+  },
+  {
+   "id": "acme-11",
+   "query": "What was revenue in Latin America in 2023?",
+   "tags": [
+    "negative"
+   ],
+   "expected_output": {
+    "negative": true
+   }
+  },
+  {
+   "id": "acme-12",
+   "query": "What is the CEO's salary?",
+   "tags": [
+    "negative"
+   ],
+   "expected_output": {
+    "negative": true
+   }
+  }
+ ]
+}

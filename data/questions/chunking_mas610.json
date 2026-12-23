@@ -1,0 +1,138 @@
+{
+ "dataset_id": "chunking-mas610-pdfs",
+ "synthetic": false,
+ "queries": [
+  {
+   "id": "chunk-01",
+   "query": "Who does MAS Notice 610 apply to?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "applies to all banks in Singapore"
+    ]
+   }
+  },
+  {
+   "id": "chunk-02",
+   "query": "By when must monthly returns be furnished under MAS Notice 610?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "no later than 14 days after the last day of each month"
+    ]
+   }
+  },
+  {
+   "id": "chunk-03",
+   "query": "How soon after month end must the Appendix B1 Annex 1 form be furnished?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "no later than 10 days after the last day of each month"
+    ]
+   }
+  },
+  {
+   "id": "chunk-04",
+   "query": "When are consolidated and standalone returns due for a bank incorporated in Singapore?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "no later than 45 days after the last day of the reporting period"
+    ]
+   }
+  },
+  {
+   "id": "chunk-05",
+   "query": "When must yearly returns be furnished?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "no later than 3 months after the close of its financial year"
+    ]
+   }
+  },
+  {
+   "id": "chunk-06",
+   "query": "What if the due date is not a business day?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "next Business day"
+    ]
+   }
+  },
+  {
+   "id": "chunk-07",
+   "query": "From which reporting month did the Notice take effect for monthly information?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "31 July 2021"
+    ]
+   }
+  },
+  {
+   "id": "chunk-08",
+   "query": "How does the Banking Act define a bank?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "means any company which holds a valid bank licence under section 7 or"
+    ]
+   }
+  },
+  {
+   "id": "chunk-09",
+   "query": "What should banks do if late audit adjustments are identified after submission?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "re-submit the affected returns"
+    ]
+   }
+  },
+  {
+   "id": "chunk-10",
+   "query": "How should an SME's annual sales turnover be computed?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "computed on a consolidated group basis"
+    ]
+   }
+  },
+  {
+   "id": "chunk-11",
+   "query": "In the FAQ example, what is reported for months 2 and 3 of the interim loss?",
+   "tags": [
+    "chunking"
+   ],
+   "expected_output": {
+    "facts": [
+     "report NIL"
+    ]
+   }
+  }
+ ]
+}

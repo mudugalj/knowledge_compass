@@ -167,5 +167,12 @@ class SplitText(unittest.TestCase):
         self.assertIsNone(split_text("Some other passage"))
 
 
+class MultiLineSql(unittest.TestCase):
+    def test_the_whole_query_is_shown_not_just_its_first_line(self):
+        sql = "SELECT sum(v) AS total\nFROM t\nWHERE quarter = 'Q2'"
+        self.assertEqual(split_text(SqlResult(sql, ["total"], [(5,)]).as_text())[:2], (sql, [{"total": "5"}]))
+        self.assertEqual(split_text(SqlResult(sql, ["total"], []).as_text()), (sql, [], ""))
+
+
 if __name__ == "__main__":
     unittest.main()

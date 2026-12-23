@@ -176,6 +176,11 @@ ROWS = [
      "Done", "tests/test_agent.py, tests/test_lineage.py; checked in Chrome on made-up lineage",
      "Written explanation can misstate a column; routing is by keyword only; real lineage file not yet run"),
 
+    ("6", "Agents", "Specification writer", "Asking for a spec produces a detailed Markdown document from documents, tables and lineage.",
+     "rag_core/spec.py: facts and business logic by code, cited narrative by the model; contents editable on the Agents page.",
+     "Done", "tests/test_spec.py; checked in Chrome on MAS610 with made-up lineage",
+     "Narrative needs review; rule wording is not included; real lineage file not yet run"),
+
     # Evaluation
     ("1", "Evaluation", "Evaluation page", "Review an answer claim by claim; keep reference questions; history.", "Existing page.", "Done", "", ""),
     ("5", "Evaluation", "Run a question file", "Run a whole set of questions with known answers from the app.", "New mode on the Evaluation page.", "Re-verify",
@@ -209,6 +214,9 @@ ROWS = [
     ("5", "Quality and documentation", "README, guide, specification, learning log", "People will copy this as an example and need clear steps.", "README quick start; docs/USER_GUIDE.md (steps); docs/SPECIFICATION.md; learning log 5a to 5k.", "Done", "", ""),
     ("6", "Quality and documentation", "Developer notes", "Explain the code layout.", "Not updated for the staged build.", "Planned", "", "Update docs/DEVELOPER_NOTES.md"),
     ("5", "Quality and documentation", "This tracker", "One clean sheet from start to now.", "docs/build_tracker.py writes it.", "Done", "", "Update it when a status changes"),
+    ("6", "Agents", "User-defined tools", "Let a user create their own tool.",
+     "Tools are Python code today. A no-code form (saved read-only query, focused document search) was suggested.",
+     "Parked", "", "Owner to think through how tools should be defined"),
 ]
 
 # order, item, why it matters, size

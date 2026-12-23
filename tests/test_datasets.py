@@ -196,7 +196,6 @@ class Datasets(TestCase):
             self.click(app, "Save human review")
             self.assertTrue((index_dir() / "data/evaluation_scores.jsonl").exists())
             app.switch_page("app.py").run()
-            next(x for x in app.radio if x.label == "Answer style").set_value("writing").run()
             app.text_area[0].input("Draft documentation")
             self.click(app, "Find evidence")
             self.click(app, "Generate answer")

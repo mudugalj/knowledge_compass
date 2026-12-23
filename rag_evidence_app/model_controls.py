@@ -33,8 +33,11 @@ def embedding_picker():
     return model
 
 
-def answer_picker():
-    """Choose the answer and judge models. Return False if the choice cannot be used."""
+def answer_picker(slots=None):
+    """Choose the answer and judge models. Return False if the choice cannot be used.
+
+    `slots` is (place for the answer model, place for the judge, place for notes); by default they are stacked here.
+    """
     state = st.session_state
     last_model, last_think, last_images, last_judge = settings()
     if disk_mode():
@@ -46,38 +49,25 @@ def answer_picker():
         choices = list(dict.fromkeys([configured(False), *CONFIG["ollama"]["answers"], *ONLINE]))
         default = last_model if last_model in choices else choices[0]
 
-    with st.container(key="answer_settings", border=True):
-        left, right = st.columns([1, 1.25], gap="medium")
-        with left:
-            model = st.selectbox("Answer model", choices, index=choices.index(default),
-                                 format_func=label, key="rag_answer_model")
-            if model in ONLINE:
-                st.caption(":orange-badge[Online]  Anthropic · API")
-            elif disk_mode():
-                model_status(model, ANSWERS)
-            else:
-                st.caption("Ollama · local server")
-        with right:
-            options = ["none", *candidates("judge")]
-            judge = st.selectbox("Judge model", options, key="judge_choice", format_func=label,
-                                 index=options.index(last_judge) if last_judge in options else 0)
-            if judge == model:
-                st.caption("Self-evaluation uses the same model as the answer.")
-            elif judge != "none":
-                st.caption("Rates accuracy, grounding and citation support for Q&A. Drafts and specifications skip judging.")
-            else:
-                st.caption("Skip evaluation for this answer.")
+    answer_at, judge_at, below = slots or (*st.columns(2), st.container())
+    with answer_at:
+        model = st.selectbox("Answer model", choices, index=choices.index(default), format_func=label,
+                             key="rag_answer_model", label_visibility="collapsed")
+    with judge_at:
+        options = ["none", *candidates("judge")]
+        judge = st.selectbox("Judge model", options, key="judge_choice", label_visibility="collapsed",
+                             format_func=lambda k: "No judge" if k == "none" else f"Judge · {model_name(k)}",
+                             index=options.index(last_judge) if last_judge in options else 0)
+    with below:
         think, images = None, False
-        with st.container(horizontal=True, vertical_alignment="center", gap="large"):
-            if model.removeprefix("disk:").lower().startswith("qwen3"):
-                modes = {"Model default": None, "/no_think": False, "/think": True}
-                choice = st.radio("Qwen thinking", list(modes), key="qwen_mode", horizontal=True,
-                                  index=list(modes.values()).index(last_think), width="content",
-                                  help="/no_think is faster for direct lookups. /think allows more time "
-                                       "for multi-step questions.")
-                think = modes[choice]
-            if supports_images(model):
-                images = st.checkbox("Include up to three retrieved PDF page images", value=last_images)
+        if model.removeprefix("disk:").lower().startswith("qwen3"):
+            think = True  # Qwen always reasons before answering
+        if disk_mode() and model not in ONLINE and not ready(model):
+            model_status(model, ANSWERS)
+        if supports_images(model):
+            images = st.checkbox("Include up to three retrieved PDF page images", value=last_images)
+        if judge == model:
+            st.caption("Self-evaluation uses the same model as the answer.")
         hosted = [role for key, role in [(model, "answer"), (judge, "judge")] if key in ONLINE]
         if hosted:
             st.caption("Online " + " and ".join(hosted) + " selected. Anthropic receives your question, "

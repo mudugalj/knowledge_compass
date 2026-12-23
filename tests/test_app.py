@@ -171,8 +171,9 @@ class Viewer(TestCase):
             self.assertEqual(app.metric[3].value, "0")
             self.assertEqual(recalled(path)["table"], "rag_records")
             app.switch_page("app.py").run()
-            for label, flag in [("/think", True), ("/no_think", False)]:
-                get("radio", "Qwen thinking").set_value(label).run()
+            self.assertNotIn("Qwen thinking", [r.label for r in app.radio])
+            self.assertNotIn("Answer style", [r.label for r in app.radio])
+            for flag in [True]:  # Qwen always reasons; there is no control for it
                 app.text_area[0].input("rag_records report=A1 cell=C4")
                 click("Find evidence")
                 click("Generate answer")

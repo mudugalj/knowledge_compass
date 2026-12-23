@@ -100,11 +100,27 @@ Name the report and cell (`cell C29 in report B1` or `B1!C29`). The app reads th
 
 **Show connections** on Ask draws the workspace's datasets, documents, tables, tags and agent tools, linked by membership, shared columns, document type and appendix references. It is laid out in layers (agents, workspace, datasets, shared topics); click an item to see its links.
 
-An **agent** (`data/agents/*.json`: name, targets, tools, description, instructions) is locked to the listed workspaces or datasets. **Run agent** plans up to four tool calls (`cell_logic`, `query_data`, `impact`, `search_documents`), shows them under **Agent steps** and answers. With an online model, evidence is sent without a review step.
+An **agent** (`data/agents/*.json`: name, targets, tools, description, instructions) is locked to the listed workspaces or datasets. There is no agent to select: the question decides which agents take part, and **Agents involved** names them. **Ask** plans up to four tool calls (`cell_logic`, `query_data`, `impact`, `search_documents`), shows them under **Agent steps** and answers. With an online model, evidence is sent without a review step.
 
 ## Agents working together
 
 **More → Agents** creates and edits agents (stored in `data/agents/`). Each has a role, the workspaces it is attached to, tools, keywords and routing instructions. A workspace has one **primary** agent; **assistants** are invoked when a question has one of their keywords, and a two-part question is split between them.
+
+## Tools on the Agents page
+
+Only tools with data to work on are offered: documents enable searching and specifications, tables enable queries and impact, and cell or lineage data enables cell logic or tracing.
+
+## Models and retrieval
+
+Pick the answer model and judge inside the question box. Set **Results to retrieve per question** for a workspace or dataset under **More → Datasets & models** (2 to 12).
+
+## Write a specification
+
+Ask for one in a workspace that has the spec writer agent, for example *write the spec for loans and advances logic*. It gives key facts (cells, reports, country scope, dimensions), cited rules, line items, formulas and, where lineage exists, business logic with the tables and columns behind it. Only a specification has a **Download Markdown** button; other questions are ordinary Q&A. The narrative is written by a model: read the **Gaps and points to verify** section.
+
+To widen or narrow it, open **More → Agents → Spec writer agent**: choose the parts, add written sections (`heading | searches | what to write`), set list limits and business words, and give writing guidance in the instructions.
+
+Qwen always reasons before answering; there is no thinking selector. If reasoning runs past its limit, it answers directly.
 
 ## Trace a cell through its SQL
 

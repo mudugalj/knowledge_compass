@@ -80,12 +80,19 @@ class LocalChat:
             raise ValueError("Choose Qwen3.5 4B to use PDF page images.")
         content = prompt(question, evidence_text, images).replace("<|", "‹|")
         thinking = self.think is not False
-        with runtime(self.model, load) as engine:
-            if self.model == QWEN_TEXT:
-                text = generate_text(engine, content, thinking)
-            else:
-                text = generate_vision(engine, content, images, thinking)
-        return without_echoed_sql(final_text(text, thinking))
+        def generate(think):
+            with runtime(self.model, load) as engine:
+                if self.model == QWEN_TEXT:
+                    return generate_text(engine, content, think)
+                return generate_vision(engine, content, images, think)
+
+        try:
+            return without_echoed_sql(final_text(generate(thinking), thinking))
+        except ValueError:
+            if not thinking:
+                raise
+            # Reasoning ran past its limit: answer directly instead of failing.
+            return without_echoed_sql(final_text(generate(False), False))
 
     def complete(self, instruction: str, system: str = "You are a precise assistant. Follow the format asked.") -> str:
         """Plain completion without the evidence rules, for tasks such as writing SQL."""

@@ -119,10 +119,7 @@ def review_search(collection, question, limit, plans, signature, pool, submitted
     collection.eligible_count = eligible
     st.html('<div class="rag-target" id="answer-trace"></div>')
     with st.expander("Search plan and evidence", expanded="result" not in state and not state.pop("generating", False)):
-        if state.get("ask_profile") == "structured":
-            st.caption("Review the selected table evidence. The answer uses only the results you keep.")
-        else:
-            st.caption("Retrieval complete. Review the matches before sending evidence to the answer model or judge.")
+        st.caption("Retrieval complete. Review the matches before sending evidence to the answer model or judge.")
         family_result = any(row.get("metadata", {}).get("family_summary") for row in rows)
         if collection.pipelines and not family_result:
             st.write(f"**{eligible:,} eligible chunks** across {len(collection.pipelines)} document indexes. "
@@ -152,7 +149,7 @@ def review_search(collection, question, limit, plans, signature, pool, submitted
                 st.write(f"**{len(hits)} of {total} schema matches** · {refs} field references shown")
                 st.text(f"Matched by {hits[0]['match']} label or key · " + " ".join(hits[0]["terms"]))
                 if len(hits) < total:
-                    st.warning("Showing a subset. Increase Results to retrieve or search for a more specific label.")
+                    st.warning("Showing a subset. Search for a more specific label.")
             else:
                 count = len(collection.tables)
                 st.write(f"**{sum(r['source_connector'] in TABLES for r in rows)} table results** "

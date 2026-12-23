@@ -152,8 +152,7 @@ def show_result(record, images):
         st.subheader("Answer")
         if record.get("dataset"):
             st.text(record['dataset'] if record['dataset'].startswith('Workspace · ') else f"Dataset · {record['dataset']}")
-        mode = {True: "/think", False: "/no_think", None: "Model default"}[record.get("think")]
-        model_label = "Direct query" if record.get("status") == "calculated" else f"{friendly(record['answer_model'])} · {mode}"
+        model_label = "Direct query" if record.get("status") == "calculated" else friendly(record["answer_model"])
         st.caption(f"{model_label} · {len(cited)} of {len(groups)} locations cited")
         hits = [r["metadata"]["schema"] for r in evidence if r.get("metadata", {}).get("schema")]
         if hits:

@@ -194,7 +194,7 @@ def select_dataset():
     if state.get("question_scope") != (selected, ds):
         clear_filters()
         for key in ("result", "collection", "collection_key", "vector_pool", "dataset_question", "last_question",
-                    "destination_widget", "search_method", "ask_profile", "review", "hosted_approval"):
+                    "destination_widget", "search_method", "review", "hosted_approval"):
             state.pop(key, None)
         state.vector_destination = ds.backend
         if ds.model in EMBEDDERS and "next_encoder" not in state:

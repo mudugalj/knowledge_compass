@@ -40,12 +40,17 @@ def split_text(text: str):
     lines = text.split("\n")
     if not lines[0].startswith("SQL: "):
         return None
-    cells = [[c.strip() for c in line.strip().strip("|").split(" | ")] for line in lines[1:] if line.startswith("|")]
-    if len(cells) < 2:
-        return lines[0][5:], [], ""
+    # The query may run over several lines: it ends where the result table's header and ruler begin.
+    start = next((i for i in range(1, len(lines) - 1)
+                  if lines[i].startswith("| ") and lines[i + 1].startswith("| ---")), None)
+    if start is None:
+        end = len(lines) - 1 if lines[-1] == "No rows matched." else len(lines)
+        return "\n".join(lines[:end])[5:], [], ""
+    sql = "\n".join(lines[:start])[5:]
+    cells = [[c.strip() for c in line.strip().strip("|").split(" | ")] for line in lines[start:] if line.startswith("|")]
     names, body = cells[0], cells[2:]
     note = lines[-1] if lines[-1].startswith("(first ") else ""
-    return lines[0][5:], [dict(zip(names, row)) for row in body], note
+    return sql, [dict(zip(names, row)) for row in body], note
 
 
 def without_repeated_rows(answer: str, result_texts) -> str:

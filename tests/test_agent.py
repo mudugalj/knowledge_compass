@@ -12,7 +12,8 @@ from streamlit import config
 from streamlit.testing.v1 import AppTest
 
 from rag_core.agent.graph import build
-from rag_core.agent.harness import Agent, impact_evidence, load_agents, plan, route, run, save_agent, team
+from rag_core.workspaces import results_limit, save_results_limit
+from rag_core.agent.harness import Agent, impact_evidence, involved, load_agents, relevant_tools, plan, route, run, save_agent, team
 from rag_core.bigdata.source import BigSource
 from rag_core.bigdata.store import BigTable
 from rag_evidence_app.graph_view import page
@@ -30,12 +31,34 @@ class AgentsPage(unittest.TestCase):
         self.addCleanup(config.set_option, "server.address", config.get_option("server.address"))
         config.set_option("server.address", "127.0.0.1")
         self.enterContext(patch.object(type(st.context), "ip_address", new_callable=PropertyMock, return_value=None))
+        self.enterContext(patch("rag_core.workspaces.saved_workspaces", return_value={"MAS610": []}))
         with patch("rag_core.agent.harness.load_agents", return_value=[agent]):
             app = AppTest.from_file(str(APP), default_timeout=30).run()
             app.switch_page("pages/5_Agents.py").run()
-            app.selectbox(key="agent_edit").select("Both").run()
+            self.assertEqual(app.selectbox(key="agent_place").value, "MAS610", [str(e.value) for e in app.exception])
+            app.selectbox(key="agent_edit_0_MAS610").select("Both").run()
         self.assertFalse(app.exception)
-        self.assertEqual(app.multiselect(key="agent_targets_Both").value, ["MAS610"])
+        self.assertEqual(app.multiselect(key="agent_targets_Both_0").value, ["MAS610"])
+        with patch("rag_core.agent.harness.load_agents", return_value=[Agent("Elsewhere", ("Other",), "", ("impact",), "")]):
+            app.run()
+        self.assertEqual(len(app.dataframe), 0)  # only the chosen workspace's agents are listed
+
+
+class Retrieval(unittest.TestCase):
+    def test_the_count_is_kept_per_workspace_and_bounded(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, {"RAG_INDEX_DIR": folder}))
+        self.assertIsNone(results_limit("W"))
+        save_results_limit("W", 9)
+        self.assertEqual(results_limit("W"), 9)
+        with self.assertRaises(ValueError):
+            save_results_limit("W", 40)
+
+
+class RelevantTools(unittest.TestCase):
+    def test_documents_alone_offer_no_table_tools(self):
+        rows = [{"connector": "pdf_text", "path": "a.pdf", "label": "a.pdf"}]
+        self.assertEqual(relevant_tools(rows), ["search_documents", "write_spec"])
 
 
 class Harness(unittest.TestCase):
@@ -106,6 +129,12 @@ class Harness(unittest.TestCase):
         self.assertEqual(ask("explain x_EUR_LA_SG_col1").lineage, trace)
         self.assertEqual((ask("what is impacted?").invoked, ask("what is impacted?").ask_primary), ((other,), True))
         self.assertIsNone(ask("when is the L01 deadline?").lineage)
+
+    def test_the_agents_taking_part_are_named(self):
+        lead = Agent("Lead", ("Demo",), "", ("search_documents",), "")
+        helper = Agent("Helper", ("Demo",), "", ("impact",), "", ("impacted",), "assistant")
+        self.assertEqual(involved(route("hello", lead, [helper]), lead), "Lead")
+        self.assertEqual(involved(route("what is impacted", lead, [helper]), lead), "Lead · called in Helper")
 
     def test_invoked_assistant_tools_run_and_are_named(self):
         self.collection.generator.complete = lambda prompt: "search_documents: x"

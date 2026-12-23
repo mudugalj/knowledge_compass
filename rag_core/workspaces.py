@@ -9,6 +9,9 @@ from tempfile import NamedTemporaryFile
 from .datasets import Dataset, index_dir, resolve_sources, saved_datasets
 
 
+MAX_RESULTS = 12  # more would crowd the local model's context
+
+
 def _file():
     return index_dir() / "data" / "workspaces.json"
 
@@ -39,6 +42,27 @@ def save_workspace(name: str, datasets: list[str]) -> None:
     if len({saved[d].model for d in datasets}) > 1:
         raise ValueError("These datasets use different embedding models. Rebuild them with one model first.")
     _write({**saved_workspaces(), name: list(dict.fromkeys(datasets))})
+
+
+def _limits() -> dict:
+    try:
+        return dict(json.loads((index_dir() / "data" / "retrieval.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def results_limit(name: str) -> int | None:
+    """Passages to retrieve per question for a workspace or dataset, or None for the standard number."""
+    value = _limits().get(name)
+    return value if isinstance(value, int) and 2 <= value <= MAX_RESULTS else None
+
+
+def save_results_limit(name: str, value: int) -> None:
+    if not 2 <= int(value) <= MAX_RESULTS:
+        raise ValueError(f"Retrieve between 2 and {MAX_RESULTS} results.")
+    path = index_dir() / "data" / "retrieval.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({**_limits(), name: int(value)}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def delete_workspace(name: str) -> None:

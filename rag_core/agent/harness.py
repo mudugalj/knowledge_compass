@@ -12,8 +12,10 @@ from pathlib import Path
 import re
 from time import perf_counter
 
-from ..bigdata.cells import cell_evidence
+from ..bigdata.cells import _cell_tables, cell_evidence
+from ..bigdata.source import BigSource
 from ..bigdata.store import connect
+from ..connectors.capabilities import is_document
 from ..lineage.trace import named_cell
 from ..evidence import budget, pin
 from ..tables.storage import checksum
@@ -25,7 +27,9 @@ TOOLS = {
     "impact": "Everything that uses a code, dimension, element or field name. Input: that exact identifier only.",
     "search_documents": "Rules, definitions, deadlines and guidance written in the documents. Input: the question.",
     "trace_lineage": "Trace a report cell through its SQL levels down to the staging mart and explain the logic.",
+    "write_spec": "Write a Markdown specification for a business term from the documents, tables and lineage.",
 }
+ROUTED = {"trace_lineage", "write_spec"}  # chosen by the router, never by the model's plan
 ROLES = ("primary", "assistant")
 MAX_STEPS = 4
 EVIDENCE_LIMIT = 10
@@ -76,13 +80,17 @@ class Route:
     invoked: tuple             # other assistants whose keywords matched
     ask_primary: bool          # whether the leading agent also answers
     question: str = ""         # the part of the question the leading agent gets
+    spec: Agent | None = None  # assistant that writes the whole document by itself
 
 
 def route(question: str, primary: Agent | None, assistants: list[Agent], cell_ids=()) -> Route:
     cell_ids = list(cell_ids)
+    if spec := next((a for a in assistants if "write_spec" in a.tools and hears(a, question)
+                     and ASKS_FOR_SPEC.search(question)), None):
+        return Route(None, (), False, question, spec)  # the document covers rules, tables and lineage itself
     lineage = next((a for a in assistants if "trace_lineage" in a.tools and cell_ids
                     and (hears(a, question) or named_cell(question, cell_ids))), None)
-    invoked = tuple(a for a in assistants if "trace_lineage" not in a.tools and hears(a, question))
+    invoked = tuple(a for a in assistants if not ROUTED & set(a.tools) and hears(a, question))
     # A pure lineage question needs no document search. A mixed one (lineage and a deadline) gets both.
     ask_primary = bool(primary) and (lineage is None or hears(primary, question))
     own = question
@@ -91,6 +99,31 @@ def route(question: str, primary: Agent | None, assistants: list[Agent], cell_id
         kept = [c for c in clauses if hears(primary, c) and not named_cell(c, cell_ids) and not hears(lineage, c)]
         own = " and ".join(kept) or question
     return Route(lineage, invoked, ask_primary, own)
+
+
+ASKS_FOR_SPEC = re.compile(
+    r"(?i)\b(write|draft|prepare|produce|create|generate|compose|build|give|need|want)\b.*"
+    r"\b(specs?|specification|design document|functional document)\b|^\s*(detailed\s+)?(spec|specification)\s+(for|of)\b")
+
+
+def relevant_tools(rows) -> list[str]:
+    """The tools that have something to work on in these resolved sources."""
+    big = [BigSource(r) for r in rows if r["connector"] == "sql_big" and not r.get("issue")]
+    names = {t.name for source in big for t in source.tables}
+    open_tables = any(not source.private for source in big)
+    documents = any(is_document(r) for r in rows)
+    has = {"cell_logic": bool(list(_cell_tables([s for s in big if not s.private]))),
+           "query_data": open_tables, "impact": open_tables, "search_documents": documents,
+           "trace_lineage": {"lineage_cells", "lineage_sql"} <= names, "write_spec": documents}
+    return [tool for tool in TOOLS if has.get(tool)]
+
+
+def involved(way: Route, primary: Agent | None) -> str:
+    """Who takes part in a question, in words."""
+    helpers = [a.name for a in (way.spec, way.lineage, *way.invoked) if a]
+    if not primary:
+        return ", ".join(helpers)
+    return primary.name + (" · called in " + ", ".join(helpers) if helpers else "")
 
 
 def _slug(name: str) -> str:
@@ -129,7 +162,7 @@ def plan(question: str, agent: Agent, complete) -> list[tuple[str, str]]:
     steps = []
     if "cell_logic" in agent.tools and re.search(r"(?i)\bcells?\s+[A-Z]{1,3}[0-9]+\b|![A-Z]{1,3}[0-9]+\b", question):
         steps.append(("cell_logic", question))
-    tools = [name for name in agent.tools if name != "trace_lineage"]  # tracing is routed, not planned
+    tools = [name for name in agent.tools if name not in ROUTED]
     menu = "\n".join(f"- {name}: {TOOLS[name]}" for name in tools)
     reply = complete(
         f"You are {agent.name}. {agent.description}\nTools:\n{menu}\n\nRouting rules:\n{agent.instructions}\n\n"
@@ -147,7 +180,7 @@ def plan(question: str, agent: Agent, complete) -> list[tuple[str, str]]:
         steps.insert(0, ("query_data", question))
     if not steps:  # an unreadable plan must not leave the question unanswered
         steps = [(name, question) for name in ("search_documents", "query_data") if name in agent.tools]
-    steps = [s for s in steps if s[0] != "trace_lineage"]
+    steps = [s for s in steps if s[0] not in ROUTED]
     return steps[:MAX_STEPS]
 
 
@@ -194,7 +227,8 @@ def impact_evidence(term: str, collection) -> list[dict]:
     return pin([row], checksum(Path(first.file)))
 
 
-def run(question: str, agent: Agent | None, collection, assistants=(), ask_primary=True) -> tuple[list[dict], list[dict]]:
+def run(question: str, agent: Agent | None, collection, assistants=(), ask_primary=True,
+        limit: int = 6) -> tuple[list[dict], list[dict]]:
     """Plan, run the tools and return (evidence, steps). A failing tool is recorded and the rest continue."""
     complete = getattr(collection.generator, "complete", None)
     if not complete:
@@ -204,8 +238,8 @@ def run(question: str, agent: Agent | None, collection, assistants=(), ask_prima
         "cell_logic": lambda text: cell_evidence(text, collection.big),
         "query_data": collection.sql_evidence,
         "impact": lambda text: impact_evidence(text, collection),
-        "search_documents": lambda text: [r for r in collection.documents(text, 10)
-                                          if not r["source_file"].endswith("glossary.md")][:6],
+        "search_documents": lambda text: [r for r in collection.documents(text, limit + 4)
+                                          if not r["source_file"].endswith("glossary.md")][:limit],
     }
     evidence, steps = [], []
 
@@ -230,7 +264,7 @@ def run(question: str, agent: Agent | None, collection, assistants=(), ask_prima
                 step(name, text, agent.name)
         if not evidence and "search_documents" in agent.tools:
             step("search_documents", question, agent.name)
-    return budget(evidence, EVIDENCE_LIMIT), steps
+    return budget(evidence, max(EVIDENCE_LIMIT, limit + 4)), steps
 
 
 __all__ = ["Agent", "Route", "TOOLS", "load_agents", "plan", "route", "run", "save_agent", "team"]

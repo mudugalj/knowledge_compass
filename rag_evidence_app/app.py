@@ -5,6 +5,8 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+import re
+
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,12 +14,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from rag_chunking import version_for
-from rag_core.agent.harness import route, team
+from rag_core.agent.harness import involved, route, team
 from rag_core.generation import get_generator
 from rag_core.lineage.explain import explain
+from rag_core.workspaces import results_limit
 from rag_core.lineage.trace import LEVELS, tables as lineage_tables, trace
+from rag_core.spec import write_spec
 from rag_core.index_cache import Status
-from rag_core.evidence import PROFILES, judge_applicable
+from rag_core.evidence import judge_applicable
 from rag_core.evaluation import dataset_scope, evidence_key
 from rag_core.catalog import ONLINE, audit_model
 from rag_core.connectors.capabilities import is_document, is_table, needs_import
@@ -116,47 +120,34 @@ def ask_panel(ds, side, scope_name):
         st.info("This dataset is not ready. Rebuild it from Sources.")
         st.page_link("pages/0_Sources.py", label="Open Sources")
         return
-    profiles = list(PROFILES)
-    family_data = any(s.get("binding", {}).get("family_catalog") for s in sources)
-    if family_data:
-        state.setdefault("ask_profile", "structured")
-    if not any(is_table(s) for s in sources):
-        profiles.remove("structured")
+    # Every question is Q&A; agents take on anything further, such as writing a specification.
+    profile = "document"
     method, backend = ds.methods[0], ds.backend
     has_schema = any(map(is_schema, sources))
-    with st.expander(f"Options · {PROFILES.get(state.get('ask_profile'), PROFILES['document'])}"):
-        profile = st.radio("Answer style", profiles, format_func=PROFILES.get, horizontal=True, key="ask_profile")
-        notes = {"specification": "Exact excerpts only. Images and the automated judge are disabled.",
-                 "writing": "Single-response documentation draft. Use human review. The judge is off.",
-                 "structured": "Look up rows, calculate totals or trace XSD labels. Runs locally without a model."}
-        if profile in notes:
-            st.caption(notes[profile])
-        if any(is_document(s) for s in sources) and len(ds.methods) > 1:
-            method = st.selectbox("Search one index method", ds.methods, key="search_method")
-        limit = st.slider("Results to retrieve", 2, 8, 8 if has_schema else 5,
-                          key="ask_schema_limit" if has_schema else "ask_limit")
-    if profile == "structured":
-        sources = [s for s in sources if is_table(s)]
-    if family_data:
-        st.caption("Use Structured for complete family counts and Document Q&A to search the Markdown guide.")
-    elif has_schema and FAMILY_DATASET in saved_datasets():
+    family_data = any(s.get("binding", {}).get("family_catalog") for s in sources)
+    chosen = results_limit(scope_name.removeprefix("Workspace · "))  # set on Datasets & models
+    limit = chosen or (8 if has_schema else 5)
+    if any(is_document(s) for s in sources) and len(ds.methods) > 1:
+        method = st.selectbox("Search one index method", ds.methods, key="search_method")
+    if has_schema and not family_data and FAMILY_DATASET in saved_datasets():
         st.caption("This dataset counts XSD types. Switch to the family mapping for business dimensions.")
         st.button("Open MAS610 product families", on_click=state.update, kwargs={"ask_dataset": FAMILY_DATASET})
     state.rag_chunking_strategy = method
     if any(is_document(s) for s in sources) and not compatible_model(ds):
         st.warning("This dataset uses a different embedding runtime. Choose its original runtime or index it with your current model.")
         return
-    usable = True
-    if profile == "structured":
-        model, think, images, judge = configured(False), None, False, None
-    else:
-        usable = answer_picker()
-        model, think, images, judge = settings()
-        images = images and profile == "document" and any(s["connector"] == "pdf_images" for s in sources)
-        if profile != "document":
-            judge = None
-        if not ready(model) or (judge and not ready(judge)):
-            st.warning("A selected model is unavailable. Choose another model above.")
+    # One question box, chat style: the text on top, then models and actions in a single row.
+    above = st.container()  # table lookups, when the data has them
+    panel = st.container(border=True, key="question_panel")
+    with panel:
+        text_at = st.container()
+        answer_at, judge_at, clear_at, ask_at = st.columns([1.5, 1.5, .8, 1], vertical_alignment="center")
+        below = st.container()
+    usable = answer_picker((answer_at, judge_at, below))
+    model, think, images, judge = settings()
+    images = images and any(s["connector"] == "pdf_images" for s in sources)
+    if not ready(model) or (judge and not ready(judge)):
+        st.warning("A selected model is unavailable. Choose another model above.")
     collection = collection_for(sources, method, model, backend, think, ds.model)
     statuses = {}
     for source, pipeline in collection.pipelines:
@@ -179,8 +170,9 @@ def ask_panel(ds, side, scope_name):
     if side:
         with side:
             show_graph(scope_name.removeprefix("Workspace · "), collection, agent, assistants, scope)
-    plans = csv_controls(collection.tables, state.active_dataset)
-    with st.container(border=True, key="question_panel"):
+    with above:
+        plans = csv_controls(collection.tables, state.active_dataset)
+    with text_at:
         hint = ("Ask about a record using exact values, such as report=A1 cell=C4…"
                 if collection.tables else "What would you like to know about these documents?")
         if has_schema:
@@ -188,30 +180,38 @@ def ask_panel(ds, side, scope_name):
         if family_data:
             hint = "Show the count of reporting dimensions for each product family."
         state.setdefault("dataset_question", state.get("last_question", ""))
-        question = st.text_area("Question", placeholder=hint, height=95, key="dataset_question").strip()
+        question = st.text_area("Question", placeholder=hint, height=95, key="dataset_question",
+                                label_visibility="collapsed").strip()
         state.last_question = question
         lead = agent or (assistants[0] if assistants else None)
-        use_agent = bool(lead) and profile == "document" and st.toggle(
-            f"Use {lead.name}", value=True, key="use_agent",
-            help=("It calls these assistants when the question needs them: "
-                  + ", ".join(a.name for a in assistants if a is not lead)) if assistants else lead.description)
+        # Agents are not picked by hand: the question decides which of the workspace's agents take part.
+        use_agent = bool(lead)
+        if use_agent:
+            st.caption("Agents join in as your question needs them.")
         way = route(question, agent, assistants, (c["cell_id"] for c in lineage["lineage_cells"])) if use_agent else None
         tracing = bool(way and way.lineage)
-        use_agent = use_agent and (tracing or bool(agent) or bool(way.invoked))
-        if use_agent and (not tracing or way.ask_primary) and (model in ONLINE or judge in ONLINE):
+        writing = bool(way and way.spec)
+        use_agent = use_agent and (tracing or writing or bool(agent) or bool(way.invoked))
+        if use_agent and (not tracing or way.ask_primary) and not writing and (model in ONLINE or judge in ONLINE):
             st.caption("The agent sends your question, table names with sample values, the glossary and the "
                        "retrieved evidence to Anthropic, with no review step first.")
         if not judge_applicable(profile, question):
             judge = None
-        _, clear, plan = st.columns([4, .8, 1.45], vertical_alignment="center")
-        clear.button("Clear", on_click=clear_question, width="stretch")
-        submitted = plan.button("Run agent" if use_agent else "Find evidence", type="primary",
+        clear_at.button("Clear", on_click=clear_question, width="stretch")
+        submitted = ask_at.button("Ask" if use_agent else "Find evidence", type="primary",
                                 icon=":material/smart_toy:" if use_agent else ":material/search:", width="stretch",
-                                disabled=not tracing and profile != "structured" and not (usable and ready(model)))
+                                disabled=not tracing and not (usable and ready(model)))
     if submitted and not question:
         st.info("Enter a question first.")
         return
     request = (scope, profile, model, think, backend, question, images, limit, judge, plans, use_agent)
+    if submitted and question:
+        state.asked = (scope, question)
+    if use_agent and state.get("asked") == (scope, question):
+        st.markdown(f":material/smart_toy: **Agents involved:** {involved(way, agent)}")
+    if use_agent and way.spec:
+        show_spec(way.spec, agent, question, scope, submitted, collection, model if usable else None)
+        return
     if tracing:
         show_lineage(way.lineage, agent, question, lineage, scope, submitted, collection, model if usable else None)
         if not way.ask_primary:
@@ -224,7 +224,7 @@ def ask_panel(ds, side, scope_name):
         return  # never fall back to the previously selected model
     if use_agent:
         review = agent_search(collection, agent, question, submitted, request, way.invoked,
-                              way.ask_primary)
+                              way.ask_primary, chosen or 6)
     else:
         review = review_search(collection, question, limit, plans, request, pool, submitted, images,
                                online=model in ONLINE or judge in ONLINE)
@@ -295,7 +295,36 @@ def show_lineage(helper, lead, question, lineage, scope, submitted, collection, 
                 result["explain_error"] = f"{type(exc).__name__}: {exc}"[:200]
         state.trace = (key, result)
     if state.get("trace", (None,))[0] == key:
-        show_trace(state.trace[1], f"{lead.name} invoked {helper.name}." if lead else "")
+        show_trace(state.trace[1])
+
+
+def show_spec(helper, lead, question, scope, submitted, collection, model):
+    """The spec writer: the whole document is built section by section, then offered as a file."""
+    key = (scope, question, model, helper.instructions, repr(helper.options))  # an edited agent writes afresh
+    if submitted:
+        state.pop("spec", None)
+        if not model:
+            st.warning("Choose an answer model to write the narrative.")
+            return
+        local = model not in ONLINE or helper.options.get("allow_online")  # the SQL goes into the prompt
+        name = model if local else configured(False)
+        try:
+            writer = collection.generator if name == model else get_generator("auto", name)
+            with st.status(f"{helper.name} is writing…", expanded=True) as status:
+                result = write_spec(question, collection, {**helper.options, "guidance": helper.instructions},
+                                    writer.complete, status.write)
+                status.update(label=f"Written by {model_name(name)}", state="complete", expanded=False)
+        except Exception as exc:
+            st.error(f"The specification could not be written. {type(exc).__name__}: {exc}"[:300])
+            return
+        state.spec = (key, result)
+    if state.get("spec", (None,))[0] == key:
+        result = state.spec[1]
+        with st.container(border=True, key="trace_panel"):
+            st.download_button("Download Markdown", result["markdown"], icon=":material/download:", type="primary",
+                               file_name=re.sub(r"\W+", "-", result["term"].casefold()).strip("-") + "-spec.md",
+                               mime="text/markdown", on_click="ignore")
+            st.markdown(result["markdown"])
 
 
 def evidence_record(rank, row):

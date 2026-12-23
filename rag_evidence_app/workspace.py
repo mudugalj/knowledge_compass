@@ -28,7 +28,7 @@ def workspace(active):
         # Streamlit drops inactive widgets. Preserve search choices on a trip to Evaluation.
         # Consent to send evidence is deliberately excluded.
         for key in list(state):
-            if key in {"ask_profile", "ask_limit", "ask_schema_limit", "search_method"} or key.startswith(("filter_", "use_hit_")):
+            if key == "search_method" or key.startswith(("filter_", "use_hit_")):
                 state[key] = state[key]
     dark = state.setdefault("kb_dark", getattr(st.context.theme, "type", None) == "dark")
     st.html(Path(__file__).with_name("workspace.css"))

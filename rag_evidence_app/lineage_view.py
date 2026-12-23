@@ -36,10 +36,8 @@ def flow(result) -> str:
     return ARROW.join(parts)
 
 
-def show_trace(result, invoked_by=""):
+def show_trace(result):
     with st.expander(f"Agent steps · {len(result['steps'])}"):
-        if invoked_by:
-            st.text(invoked_by)
         for number, step in enumerate(result["steps"], 1):
             st.text(f"{number}. {step}")
     if result["kind"] == "none":

@@ -7,14 +7,14 @@ from rag_core.index_cache import digest
 from rag_core.retrieval.filters import Filters
 
 
-def agent_search(collection, agent, question, submitted, request, assistants=(), ask_primary=True):
+def agent_search(collection, agent, question, submitted, request, assistants=(), ask_primary=True, limit=6):
     """Same shape as review_search: (signature, filters, evidence, generate). The answer follows at once."""
     state = st.session_state
     key = digest(repr((agent.name if agent else None, request)))
     if submitted:
         collection.eligible_count = 0
         with st.spinner("Agents are working…"):
-            evidence, steps = run(question, agent, collection, assistants, ask_primary)
+            evidence, steps = run(question, agent, collection, assistants, ask_primary, limit)
         state.agent_run = (key, evidence, steps)
     if state.get("agent_run", (None,))[0] != key:
         return None

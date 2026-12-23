@@ -14,7 +14,8 @@ from rag_core.datasets import existing_indexes, saved_datasets
 from rag_core.connectors.capabilities import is_document
 from rag_core.index_cache import digest
 from rag_core.local_models import model_name
-from rag_core.workspaces import delete_workspace, save_workspace, saved_workspaces
+from rag_core.workspaces import (MAX_RESULTS, delete_workspace, results_limit, save_results_limit, save_workspace,
+                                 saved_workspaces)
 from rag_core.secrets import load_local_env
 from rag_evidence_app.browser import require_local_session
 from rag_evidence_app.index_admin import index_admin
@@ -54,10 +55,13 @@ with st.container(border=True, key="workspaces"):
     title = st.text_input("Workspace name", value=edit or "", key=f"workspace_name_{edit}", max_chars=100)
     members = st.multiselect("Datasets in this workspace", list(saved), key=f"workspace_parts_{edit}",
                              default=[p for p in spaces.get(edit, []) if p in saved])
+    limit = st.number_input("Results to retrieve per question", 2, MAX_RESULTS, results_limit(edit or "") or 6,
+                            key=f"workspace_limit_{edit}", help="More passages give fuller answers and take longer.")
     with st.container(horizontal=True):
         if st.button("Save workspace", icon=":material/save:", key="workspace_save"):
             try:
                 save_workspace(title, members)
+                save_results_limit(title.strip(), limit)
             except (OSError, ValueError) as error:
                 st.warning(str(error))
             else:
@@ -85,6 +89,11 @@ fixable = [n for n in saved]
 if fixable:
     pick = st.selectbox("Dataset", fixable, index=None, placeholder="Choose a dataset to check", key="admin_dataset")
     if pick:
+        count = st.number_input("Results to retrieve per question", 2, MAX_RESULTS, results_limit(pick) or 6,
+                                key=f"dataset_limit_{pick}")
+        if st.button("Save retrieval setting", icon=":material/save:", key="dataset_limit_save"):
+            save_results_limit(pick, count)
+            st.success(f"{pick} now retrieves {count} results per question.")
         index_admin(pick, saved[pick])
 else:
     st.caption("Existing indexes without a saved dataset can be deleted below.")

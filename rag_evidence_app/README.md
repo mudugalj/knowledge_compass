@@ -39,7 +39,7 @@ Enter a **Dataset name** and use the **Include** column to skip individual files
 
 **Index status** checks each selected file and method. **Refresh status** rescans the folder. Use **Index new or changed sources** for pending entries. Current entries skip embedding. Under **Advanced** you can explicitly select indexes to rewrite, including MySQL snapshots after schema changes.
 
-On **Datasets & models**, choose the answerer and optional judge, or an encoder for new indexes. Confirming a dataset deletion removes its unshared embeddings. Other datasets retain shared indexes. Originals, imported tables, historical logs and saved reviews remain on disk.
+On **Ask**, choose the answerer and optional judge. On **Datasets & models**, choose an encoder for new indexes. Confirming a dataset deletion removes its unshared embeddings. Other datasets retain shared indexes. Originals, imported tables, historical logs and saved reviews remain on disk.
 
 On **Ask**, select a dataset and choose **Find evidence**. Under **Refine the search**, check metadata filters and apply changes. Uncheck unwanted passages before clicking **Generate answer**. Blue links open source details including an original PDF page when available. Orange flags an unmatched citation. The judge appears alongside eligible Q&A only.
 

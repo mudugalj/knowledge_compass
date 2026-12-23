@@ -118,7 +118,7 @@ def review_search(collection, question, limit, plans, signature, pool, submitted
     _, rows, filters, eligible = state.review
     collection.eligible_count = eligible
     st.html('<div class="rag-target" id="answer-trace"></div>')
-    with st.expander("Search plan and evidence", expanded="result" not in state):
+    with st.expander("Search plan and evidence", expanded="result" not in state and not state.pop("generating", False)):
         if state.get("ask_profile") == "structured":
             st.caption("Review the selected table evidence. The answer uses only the results you keep.")
         else:
@@ -196,7 +196,8 @@ def review_search(collection, question, limit, plans, signature, pool, submitted
                        "A hosted judge also receives the answer.")
             key = (state.review_number, tuple(row["evidence_id"] for row in selected))
             approved_online = st.checkbox("I can send this selection to Anthropic.", key=f"approval_{key}")
-        generate = st.button("Generate answer", type="primary", disabled=not selected or not approved_online)
+        generate = st.button("Generate answer", type="primary", disabled=not selected or not approved_online,
+                             on_click=state.update, kwargs={"generating": True})
     approved = (signature, state.review_number, tuple(r["evidence_id"] for r in selected))
     if state.get("result") and state.result[0] != approved:
         state.pop("result")

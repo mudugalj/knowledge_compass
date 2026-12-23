@@ -22,7 +22,7 @@ from rag_core.datasets import index_dir, resolve_sources, compatible_model, save
 from rag_core.tables.families import DATASET as FAMILY_DATASET
 from rag_core.tables.storage import checksum
 from rag_core.tables.xsd import is_schema
-from rag_evidence_app.model_controls import settings
+from rag_evidence_app.model_controls import answer_picker, settings
 from rag_core.judging import LLMAsJudge
 from rag_core.observability import append_jsonl
 from rag_core.secrets import load_local_env
@@ -128,15 +128,17 @@ def main():
     if any(is_document(s) for s in sources) and not compatible_model(ds):
         st.warning("This dataset uses a different embedding runtime. Choose its original runtime or index it with your current model.")
         return
+    usable = True
     if profile == "structured":
         model, think, images, judge = configured(False), None, False, None
     else:
+        usable = answer_picker()
         model, think, images, judge = settings()
         images = images and profile == "document" and any(s["connector"] == "pdf_images" for s in sources)
         if profile != "document":
             judge = None
         if not ready(model) or (judge and not ready(judge)):
-            st.warning("A selected model is unavailable. Open Datasets & models to change it.")
+            st.warning("A selected model is unavailable. Choose another model above.")
     collection = collection_for(sources, method, model, backend, think, ds.model)
     statuses = {}
     for source, pipeline in collection.pipelines:
@@ -156,7 +158,6 @@ def main():
     scope = (state.active_dataset, method, ds.model, snapshots, live_versions, native_versions)
     plans = csv_controls(collection.tables, state.active_dataset)
     with st.container(border=True, key="question_panel"):
-        model_summary = st.empty()
         hint = ("Ask about a record using exact values, such as report=A1 cell=C4…"
                 if collection.tables else "What would you like to know about these documents?")
         if has_schema:
@@ -168,16 +169,16 @@ def main():
         state.last_question = question
         if not judge_applicable(profile, question):
             judge = None
-        if profile != "structured":
-            model_summary.caption(f"Answer · {model_name(model)}   /   Judge · {model_name(judge) if judge else 'Off'}")
         _, clear, plan = st.columns([4, .8, 1.45], vertical_alignment="center")
         clear.button("Clear", on_click=clear_question, width="stretch")
         submitted = plan.button("Find evidence", type="primary", icon=":material/search:", width="stretch",
-                                disabled=profile != "structured" and not ready(model))
+                                disabled=profile != "structured" and not (usable and ready(model)))
     if submitted and not question:
         st.info("Enter a question first.")
         return
     request = (scope, profile, model, think, backend, question, images, limit, judge, plans)
+    if not usable:
+        return  # never fall back to the previously selected model
     review = review_search(collection, question, limit, plans, request, pool, submitted, images,
                            online=model in ONLINE or judge in ONLINE)
     if not review:

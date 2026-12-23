@@ -1,5 +1,7 @@
 """Keep the index model consistent across pages. Answer models are interchangeable."""
 
+import os
+
 import streamlit as st
 
 from rag_core.catalog import CONFIG, ONLINE, candidates, supports_images, authorize
@@ -32,7 +34,7 @@ def embedding_picker():
 
 
 def answer_picker():
-    """Edit the answer and judge defaults for this browser session."""
+    """Choose the answer and judge models. Return False if the choice cannot be used."""
     state = st.session_state
     last_model, last_think, last_images, last_judge = settings()
     if disk_mode():
@@ -82,10 +84,10 @@ def answer_picker():
             st.caption("Text only. Choose Qwen3.5 4B to read charts and page images.")
     if images and judge != "none" and not supports_images(judge):
         st.warning("Select a judge that supports images, turn off judging or remove the page images.")
-        return
+        return False
     if judge != "none" and not ready(judge):
         st.warning("The selected judge is missing local files. Choose a different model or No judge.")
-        return
+        return False
     online = []
     for key, role in [(model, "answer"), (judge, "judge")]:
         if key in ONLINE:
@@ -94,11 +96,15 @@ def answer_picker():
                 authorize(key, role)
             except ValueError as error:
                 st.warning(str(error))
-                return
+                return False
     if online:
-        st.warning("Online " + " and ".join(online) + " selected. Anthropic receives your question, "
+        st.caption("Online " + " and ".join(online) + " selected. Anthropic receives your question, "
                    "selected evidence and any attached images. An online judge also receives the answer.")
+        if not os.getenv("ANTHROPIC_API_KEY"):
+            st.warning("Set ANTHROPIC_API_KEY in your .env file to use an online model.")
+            return False
     state.answer_settings = model, think, images, None if judge == "none" else judge
+    return True
 
 
 def settings():

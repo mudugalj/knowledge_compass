@@ -132,7 +132,7 @@ with st.expander("Which model does what?"):
     st.write("The embedding model finds similar passages. "
              "The answer model writes the response. An optional judge scores it against the selected evidence. "
              "Changing answer or judge models reuses embeddings. Changing the encoder requires a matching index.")
-    st.write("Choose models in **Datasets & models**. **/no_think** favors speed. **/think** can spend more "
+    st.write("Choose answer and judge models on **Ask**. **/no_think** favors speed. **/think** can spend more "
              "time generating an answer. The review shows retrieval steps and source matches. It does not "
              "display a model’s private reasoning. A hosted role requires authorization and approval to send data.")
 with st.expander("How do I narrow a question or correct a result?"):

@@ -18,7 +18,7 @@ from rag_core.secrets import load_local_env
 from rag_evidence_app.browser import require_local_session
 from rag_evidence_app.index_admin import index_admin
 from rag_evidence_app.index_controls import monitor_job
-from rag_evidence_app.model_controls import answer_picker, embedding_picker, settings
+from rag_evidence_app.model_controls import embedding_picker
 from rag_evidence_app.workspace import workspace
 
 load_local_env()
@@ -32,11 +32,8 @@ monitor_job()
 if "removal_notice" in state:
     st.success(state.pop("removal_notice"))
 
-st.subheader("Model choices")
-st.caption("Valid choices apply immediately for this session. A new session starts with local defaults.")
-answer_picker()
-model, _, _, judge = settings()
-st.caption(f"Active answer model · {model_name(model)}   /   Judge · {model_name(judge) if judge else 'Off'}")
+st.subheader("Embedding model")
+st.caption("Choose the answer and judge models on the Ask page.")
 with st.container(border=True, key="index_settings"):
     prior = state.get("index_model")
     encoder = embedding_picker()

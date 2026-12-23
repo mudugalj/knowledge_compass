@@ -70,6 +70,21 @@ class Datasets(TestCase):
         button.click().run()
         self.assertFalse(app.exception or app.error)
 
+    def test_online_model_on_ask_never_falls_back_to_offline(self):
+        self.build()
+        self.save("Demo", self.rows)
+        online = "anthropic:haiku"
+        with patch.dict(os.environ, {"RAG_ALLOW_HOSTED_ANSWER": "", "ANTHROPIC_API_KEY": "test-key"}):
+            app = self.app()
+            app.selectbox(key="rag_answer_model").select(online).run()
+            self.assertTrue(next(b for b in app.button if b.label == "Find evidence").disabled)
+            self.assertTrue(any("RAG_ALLOW_HOSTED_ANSWER" in w.value for w in app.warning))
+            os.environ["RAG_ALLOW_HOSTED_ANSWER"] = "1"
+            app.run().run()
+            self.assertEqual(app.selectbox(key="rag_answer_model").value, online)
+            self.assertEqual(app.session_state["answer_settings"][0], online)
+            self.assertFalse(next(b for b in app.button if b.label == "Find evidence").disabled)
+
     def test_fresh_session_mixed_dataset_review_and_switch(self):
         self.build()
         self.save("Retail", self.rows)
@@ -151,8 +166,7 @@ class Datasets(TestCase):
         app.text_area[0].input("An example rule\nOne other requirement")
         app.multiselect[0].select("guide.md | document")
         self.click(app, "Save reference")
-        app.switch_page(MODELS).run()
-        app.selectbox(key="judge_choice").select("disk:qwen3-8b").run()
+        app.switch_page("app.py").run()
         graded = {"overall": "supported", "rationale": "The rule matches the guide.",
                   "correctness": 5, "groundedness": 5, "citation_support": 5,
                   "reasons": {"correctness": "The rule addresses A1.", "groundedness": "The guide states the rule.",
@@ -161,7 +175,6 @@ class Datasets(TestCase):
         with patch("rag_core.local_models.ready", return_value=True), patch(
                 "rag_core.judging.LLMAsJudge._ask", return_value=json.dumps(graded)) as judge:
             app.selectbox(key="judge_choice").select("disk:qwen3-8b").run()
-            app.switch_page("app.py").run()
             app.text_area[0].input("Example rule?")
             self.click(app, "Find evidence")
             judge.assert_not_called()

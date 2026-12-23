@@ -135,9 +135,7 @@ def show_result(record, images):
         groups.setdefault(row["location"], []).append(row)
 
     st.html('<div class="rag-target" id="answer-top"></div>')
-    judged = bool(record.get("judge_model"))
-    answer_side, evidence_side = st.columns([1.2 if judged else 1.45, 1], gap="medium")
-    with answer_side.container(border=True, key="rag_answer"):
+    with st.container(border=True, key="rag_answer"):
         st.subheader("Answer")
         if record.get("dataset"):
             st.text(f"Dataset · {record['dataset']}")
@@ -205,15 +203,15 @@ def show_result(record, images):
             st.caption("Select a number or source to check the evidence for a claim.")
         else:
             st.caption("No citations matched the retrieved sources. Check the passages below.")
-    answer_side.markdown("[Trace](#answer-trace) · [Sources & citations](#answer-sources) · [Metrics](#answer-metrics)")
+    st.markdown("[Trace](#answer-trace) · [Sources & citations](#answer-sources) · [Metrics](#answer-metrics)")
     data = {loc for loc, rows in groups.items() if rows[0]["source_connector"] in DATA_RESULTS}
     if data and not data.intersection(cited):
         st.warning("The answer omitted citations for the table results. Check the rows or calculation below.")
-    if judged:
-        with evidence_side:
-            show_judge(record.get("judge"), record["judge_model"])
+    if record.get("judge_model"):
+        show_judge(record.get("judge"), record["judge_model"])
 
-    with evidence_side.container(border=True, key="source_panel", height=480):
+    # A short scrolling strip below the answer. A clicked citation still opens its passage as a side drawer.
+    with st.container(border=True, key="source_panel", height=240):
         show_sources(record, groups, cited, images)
 
 

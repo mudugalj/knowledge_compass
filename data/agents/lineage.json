@@ -1,0 +1,41 @@
+{
+  "name": "Cell lineage agent",
+  "role": "assistant",
+  "targets": [
+    "MAS610"
+  ],
+  "description": "Traces a report cell through its SQL levels down to the staging mart and explains the logic.",
+  "tools": [
+    "trace_lineage"
+  ],
+  "keywords": [
+    "lineage",
+    "trace",
+    "sql",
+    "query",
+    "staging",
+    "mart",
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "how is it built",
+    "derived"
+  ],
+  "instructions": [],
+  "options": {
+    "levels": [
+      "L4",
+      "L3",
+      "L2",
+      "L1",
+      "L0"
+    ],
+    "synonyms": {
+      "loans and advances": "LA",
+      "bill deposits": "BDP"
+    },
+    "allow_online": false
+  }
+}

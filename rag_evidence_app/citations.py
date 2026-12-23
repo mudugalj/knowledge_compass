@@ -43,6 +43,13 @@ def format_answer(answer: str, evidence: list[dict]) -> tuple[str, set, set]:
             if suffix and any(row["location"] == suffix[1] and str(row.get("chunk")) == suffix[2]
                               for row in evidence):
                 location = suffix[1]
+        if location not in labels and "::" in location:
+            # Models drop the folder or dataset part of a path. Accept it when only one retrieved file fits.
+            def fits(full):
+                return full == location or full.endswith("/" + location)
+            found = [x for x in locations if fits(x)] or [x for x in locations if fits(x.split(";passage=")[0])]
+            if len({files[x] for x in found}) == 1:
+                location = found[0]
         if location not in labels and not multi:
             # Accept a short page label only when the document is unambiguous.
             page = re.fullmatch(r"(?:PDF )?(?:page|p\.?)\s*[= ]?\s*(\d+)", raw, re.I)

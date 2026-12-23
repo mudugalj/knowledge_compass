@@ -37,6 +37,10 @@ class HostedChat:
     def __init__(self, model):
         self.model = model
 
+    def complete(self, instruction: str, system: str = "You are a precise assistant. Follow the format asked.") -> str:
+        """Plain completion for writing SQL and planning tools."""
+        return complete(self.model, "answer", system, instruction)
+
     def answer(self, question, evidence_text, page_images=None):
         images = page_images or []
         return complete(self.model, "answer", SYSTEM, prompt(question, evidence_text, images), images)

@@ -12,6 +12,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from rag_chunking import version_for
+from rag_core.agent.harness import route, team
+from rag_core.generation import get_generator
+from rag_core.lineage.explain import explain
+from rag_core.lineage.trace import LEVELS, tables as lineage_tables, trace
 from rag_core.index_cache import Status
 from rag_core.evidence import PROFILES, judge_applicable
 from rag_core.evaluation import dataset_scope, evidence_key
@@ -22,6 +26,9 @@ from rag_core.datasets import index_dir, resolve_sources, compatible_model, save
 from rag_core.tables.families import DATASET as FAMILY_DATASET
 from rag_core.tables.storage import checksum
 from rag_core.tables.xsd import is_schema
+from rag_evidence_app.agent_panel import agent_search
+from rag_evidence_app.graph_view import show_graph
+from rag_evidence_app.lineage_view import show_trace
 from rag_evidence_app.model_controls import answer_picker, settings
 from rag_core.judging import LLMAsJudge
 from rag_core.observability import append_jsonl
@@ -92,6 +99,17 @@ def main():
             st.page_link("pages/0_Sources.py", label="Add your files", icon=":material/add:")
         return
 
+    scope_name = state.get("active_dataset") or ds.name
+    connections = st.toggle("Show connections", value=scope_name.startswith("Workspace · "),
+                            key=f"connections_{scope_name}")
+    if connections:  # two panes need more than the reading width
+        st.html("<style>.block-container{max-width:1600px!important}</style>")
+    left, side = st.columns([1.15, 1], gap="medium") if connections else (st.container(), None)
+    with left:
+        ask_panel(ds, side, scope_name)
+
+
+def ask_panel(ds, side, scope_name):
     members = resolve_sources(ds)
     sources = [s for s in members if not s.get("issue")]
     if not sources or any(src.get("issue") or needs_import(src) for src in members):
@@ -156,6 +174,11 @@ def main():
     native_versions = tuple((s["path"], checksum(Path(s["path"]))) for s, _ in collection.native
                             if s["connector"] != "mysql")
     scope = (state.active_dataset, method, ds.model, snapshots, live_versions, native_versions)
+    agent, assistants = team(scope_name)
+    lineage = lineage_tables(collection)
+    if side:
+        with side:
+            show_graph(scope_name.removeprefix("Workspace · "), collection, agent, assistants, scope)
     plans = csv_controls(collection.tables, state.active_dataset)
     with st.container(border=True, key="question_panel"):
         hint = ("Ask about a record using exact values, such as report=A1 cell=C4…"
@@ -167,20 +190,44 @@ def main():
         state.setdefault("dataset_question", state.get("last_question", ""))
         question = st.text_area("Question", placeholder=hint, height=95, key="dataset_question").strip()
         state.last_question = question
+        lead = agent or (assistants[0] if assistants else None)
+        use_agent = bool(lead) and profile == "document" and st.toggle(
+            f"Use {lead.name}", value=True, key="use_agent",
+            help=("It calls these assistants when the question needs them: "
+                  + ", ".join(a.name for a in assistants if a is not lead)) if assistants else lead.description)
+        way = route(question, agent, assistants, (c["cell_id"] for c in lineage["lineage_cells"])) if use_agent else None
+        tracing = bool(way and way.lineage)
+        use_agent = use_agent and (tracing or bool(agent) or bool(way.invoked))
+        if use_agent and (not tracing or way.ask_primary) and (model in ONLINE or judge in ONLINE):
+            st.caption("The agent sends your question, table names with sample values, the glossary and the "
+                       "retrieved evidence to Anthropic, with no review step first.")
         if not judge_applicable(profile, question):
             judge = None
         _, clear, plan = st.columns([4, .8, 1.45], vertical_alignment="center")
         clear.button("Clear", on_click=clear_question, width="stretch")
-        submitted = plan.button("Find evidence", type="primary", icon=":material/search:", width="stretch",
-                                disabled=profile != "structured" and not (usable and ready(model)))
+        submitted = plan.button("Run agent" if use_agent else "Find evidence", type="primary",
+                                icon=":material/smart_toy:" if use_agent else ":material/search:", width="stretch",
+                                disabled=not tracing and profile != "structured" and not (usable and ready(model)))
     if submitted and not question:
         st.info("Enter a question first.")
         return
-    request = (scope, profile, model, think, backend, question, images, limit, judge, plans)
+    request = (scope, profile, model, think, backend, question, images, limit, judge, plans, use_agent)
+    if tracing:
+        show_lineage(way.lineage, agent, question, lineage, scope, submitted, collection, model if usable else None)
+        if not way.ask_primary:
+            return
+        if way.question != question:
+            st.caption(f"{agent.name} answers this part: {way.question}")
+            question = way.question
+            request = (*request, question)
     if not usable:
         return  # never fall back to the previously selected model
-    review = review_search(collection, question, limit, plans, request, pool, submitted, images,
-                           online=model in ONLINE or judge in ONLINE)
+    if use_agent:
+        review = agent_search(collection, agent, question, submitted, request, way.invoked,
+                              way.ask_primary)
+    else:
+        review = review_search(collection, question, limit, plans, request, pool, submitted, images,
+                               online=model in ONLINE or judge in ONLINE)
     if not review:
         return
     signature, filters, evidence, generate = review
@@ -195,9 +242,11 @@ def main():
         judgment = judge_answer(judge, question, answer, evidence, pages) if judge else None
         base, *addons = method.split("+")
         record = {
-            "dataset": ds.name,
+            "dataset": scope_name if scope_name.startswith("Workspace · ") else ds.name,
             "dataset_scope": dataset_scope(ds),
-            "retrieved_locations": list(dict.fromkeys(evidence_key(row) for row in state.review[1])),
+            "retrieved_locations": list(dict.fromkeys(evidence_key(row) for row in
+                                                      (evidence if use_agent else state.review[1]))),
+            "agent": {"name": agent.name if agent else None, "steps": state.agent_run[2]} if use_agent else None,
             "matched_citations": sorted(cited),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "sources": [{k: v for k, v in source.items() if k != "binding"} for source in sources],
@@ -226,6 +275,27 @@ def main():
         st.html('<div class="rag-target" id="answer-metrics"></div>')
         with st.expander("Quality metrics (needs a reference question)"):
             run_metrics(state.result[1])
+
+
+def show_lineage(helper, lead, question, lineage, scope, submitted, collection, model):
+    """The lineage assistant: find the cell, read its SQL, then have a model explain the logic."""
+    key = (scope, question, model)
+    if submitted:
+        result = trace(question, lineage, helper.options.get("synonyms"), helper.options.get("levels") or LEVELS)
+        if result["kind"] == "trace" and result["levels"] and model:
+            # Real queries stay on this machine unless the agent says otherwise.
+            local = model not in ONLINE or helper.options.get("allow_online")
+            name = model if local else configured(False)
+            try:
+                writer = collection.generator if name == model else get_generator("auto", name)
+                with st.spinner(f"{helper.name} is explaining the logic…"):
+                    result["explanation"] = explain(question, result, writer.complete)
+                result["model"] = model_name(name)
+            except Exception as exc:  # the trace itself does not depend on the model
+                result["explain_error"] = f"{type(exc).__name__}: {exc}"[:200]
+        state.trace = (key, result)
+    if state.get("trace", (None,))[0] == key:
+        show_trace(state.trace[1], f"{lead.name} invoked {helper.name}." if lead else "")
 
 
 def evidence_record(rank, row):

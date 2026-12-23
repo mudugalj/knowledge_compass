@@ -96,6 +96,25 @@ Name the report and cell (`cell C29 in report B1` or `B1!C29`). The app reads th
 
 **Your organisation's logic:** make a CSV or Excel table with `report`, `cell` and your own columns (internal field, source system, rule, owner; `formula` is traced). Put it in its own dataset, load it as Database and add that dataset to the workspace.
 
+## Connections and agents
+
+**Show connections** on Ask draws the workspace's datasets, documents, tables, tags and agent tools, linked by membership, shared columns, document type and appendix references. It is laid out in layers (agents, workspace, datasets, shared topics); click an item to see its links.
+
+An **agent** (`data/agents/*.json`: name, targets, tools, description, instructions) is locked to the listed workspaces or datasets. **Run agent** plans up to four tool calls (`cell_logic`, `query_data`, `impact`, `search_documents`), shows them under **Agent steps** and answers. With an online model, evidence is sent without a review step.
+
+## Agents working together
+
+**More → Agents** creates and edits agents (stored in `data/agents/`). Each has a role, the workspaces it is attached to, tools, keywords and routing instructions. A workspace has one **primary** agent; **assistants** are invoked when a question has one of their keywords, and a two-part question is split between them.
+
+## Trace a cell through its SQL
+
+```bash
+python -m prep.lineage cells.json --name my-lineage --workspace MAS610   # load into the workspace
+python -m prep.lineage --remove my-lineage                               # remove it completely
+```
+
+Each cell in the JSON has a `cell_id`, its attributes and `L4_SQL` to `L0_SQL`, written to `data/lineage/` (ignored by git). Ask, for example, *trace the SQL for loans and advances in EUR col14*. The lineage assistant shows a written explanation, the flow and each level's SQL. A model on this machine writes the explanation from the parsed SQL, even when an online answer model is chosen, unless the agent's `allow_online` is true. Other tools never read these tables. Level order and product words are in `data/agents/lineage.json`.
+
 ## 7. Ask (Ask page)
 
 1. Choose a workspace or a dataset.

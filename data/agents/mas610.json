@@ -1,0 +1,34 @@
+{
+  "name": "MAS610 reporting agent",
+  "role": "primary",
+  "targets": [
+    "MAS610"
+  ],
+  "description": "Answers questions on MAS Notice 610 / 1003 returns: forms, cells, dimensions, filing and workload.",
+  "tools": [
+    "cell_logic",
+    "query_data",
+    "impact",
+    "search_documents"
+  ],
+  "keywords": [
+    "deadline",
+    "submit",
+    "submitted",
+    "submission",
+    "annex",
+    "annexes",
+    "appendix",
+    "frequency",
+    "workload",
+    "definition",
+    "classify"
+  ],
+  "instructions": [
+    "- A cell address such as C29: cell_logic.",
+    "- A question with two parts needs one call for each part.",
+    "- Which reports or annexes exist, frequency, workload, counts, dimensions of a business term: query_data.",
+    "- What is affected if a dimension, element or code changes: impact with the identifier, for example Bk_Days.",
+    "- Deadlines, definitions, how to classify something: search_documents. Deadlines are never in the tables."
+  ]
+}

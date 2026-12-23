@@ -32,7 +32,7 @@
 .st-key-kb_top [data-testid="stPageLink"] a:hover {color:var(--kb-accent);background:var(--kb-soft)}
 .st-key-kb_top > div:has(.st-key-kb_theme),.st-key-kb_theme {margin-left:auto}
 .block-container :is(.st-key-dataset_panel,.st-key-question_panel,.st-key-answer_settings,.st-key-index_settings,
- .st-key-rag_answer,.st-key-judge_panel,.st-key-source_panel,.st-key-welcome,.st-key-metric_panel,.st-key-review_panel,
+ .st-key-rag_answer,.st-key-judge_panel,.st-key-source_panel,.st-key-welcome,.st-key-metric_panel,.st-key-review_panel,.st-key-graph_panel,.st-key-trace_panel,
  [data-testid="stExpander"] details,[data-testid="stMetric"]) {
  background:var(--kb-card);color:var(--kb-ink);border:1px solid var(--kb-line);border-radius:10px}
 .block-container [data-testid="stMetric"] {padding:9px 12px}
@@ -53,6 +53,8 @@
 .block-container :is([data-testid="stText"],[data-testid="stMetricValue"],[data-testid="stMetricLabel"]) * {color:var(--kb-ink)}
 .block-container [data-testid="stExpander"] summary {background:var(--kb-card);color:var(--kb-ink)}
 .block-container [data-testid="stExpander"] summary p {color:var(--kb-ink)}
+.block-container [data-testid="stTab"][aria-selected="false"] p {color:var(--kb-ink)}
+.block-container :is([data-testid="stRadio"],[data-testid="stCheckbox"]) label :is(p,div[data-testid="stMarkdownContainer"]) {color:var(--kb-ink)}
 /* The judge card is already bordered. */
 .block-container .st-key-judge_panel [data-testid="stMetric"] {border:0;padding:0;background:none}
 .st-key-rag_answer a[href^="#evidence-"] {display:inline-block;vertical-align:super;

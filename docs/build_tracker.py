@@ -158,6 +158,24 @@ ROWS = [
      "Lookup already joins any table with report and cell columns from another dataset in the workspace.",
      "Planned", "tests/test_cell_lookup.py (sample logic table)", "Needs the organisation's real logic file"),
 
+    ("6", "App and experience", "Connections view", "Show how the assets of a workspace connect.",
+     "rag_core/agent/graph.py builds it from metadata; graph_view.py lays it out in layers beside the question, with links drawn on click.",
+     "Done", "tests/test_agent.py; checked in Chrome", "Business-term and lineage links from an organisation taxonomy"),
+    ("6", "Agents", "MAS610 agent", "A question should run an agent with its own tools and return results.",
+     "rag_core/agent/harness.py plans and runs up to four read-only tools; data/agents/mas610.json.",
+     "Done", "tests/test_agent.py; five questions on local Qwen3 8B",
+     "Chrome test: workload query drops monthly forms; two-part annex question misses the Notice deadline. One planning pass; no agent evaluation set or multi-agent routing"),
+
+    ("6", "Agents", "Cell lineage agent", "Trace a cell from report to staging mart and show the SQL at each level.",
+     "prep/lineage.py flattens the JSON; rag_core/lineage parses each query; a separate agent, no model.",
+     "Done", "tests/test_lineage.py and a made-up sample in Chrome",
+     "Not yet run on the real file; SQL dialect and level order to be confirmed; result equality not checked"),
+
+    ("6", "Agents", "Primary and assistant agents", "One workspace; the reporting agent invokes the lineage assistant when the question needs it.",
+     "Keyword routing, split of two-part questions, model-written logic for traces, Agents page to create and attach.",
+     "Done", "tests/test_agent.py, tests/test_lineage.py; checked in Chrome on made-up lineage",
+     "Written explanation can misstate a column; routing is by keyword only; real lineage file not yet run"),
+
     # Evaluation
     ("1", "Evaluation", "Evaluation page", "Review an answer claim by claim; keep reference questions; history.", "Existing page.", "Done", "", ""),
     ("5", "Evaluation", "Run a question file", "Run a whole set of questions with known answers from the app.", "New mode on the Evaluation page.", "Re-verify",

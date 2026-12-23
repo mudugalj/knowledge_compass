@@ -59,6 +59,10 @@ class BigSource:
                 found |= words(column[0])
         return found | words(self.glossary)
 
+    @property
+    def private(self) -> bool:
+        return any(t.name.startswith("lineage_") for t in self.tables)
+
     def score(self, question: str) -> int:
         return len(words(question) & self.vocabulary())
 

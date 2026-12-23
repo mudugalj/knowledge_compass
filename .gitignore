@@ -7,3 +7,6 @@ rag_runs*.jsonl
 __pycache__/
 .rag/
 .models/
+
+# Specific lineage assets: real queries, loaded locally, never committed
+data/lineage/

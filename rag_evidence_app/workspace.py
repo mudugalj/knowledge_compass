@@ -12,6 +12,7 @@ PAGES = {
 }
 MORE = {
     "Datasets & models": "pages/2_Datasets_and_models.py",
+    "Agents": "pages/5_Agents.py",
     "FAQ": "pages/3_FAQ.py",
 }
 

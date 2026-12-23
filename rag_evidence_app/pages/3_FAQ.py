@@ -58,6 +58,18 @@ with st.expander('Can I ask for the logic behind a cell?'):
 with st.expander('How do I add our own logic for cells?'):
     st.markdown('Make a table with columns **report** and **cell**, plus anything you track: internal field, source system, rule, owner. Name a calculation column **formula** to have its inputs traced. Put the file in its own dataset, load it as **Database**, and add that dataset to the same workspace. A cell question then shows the published definition and your logic together. Use the same report codes and cell addresses as the published templates.')
 
+st.subheader('Connections and agents')
+with st.expander('What does the Connections view show?'):
+    st.markdown('Turn on **Show connections** on **Ask** for a layered map: agents and their tools, the workspace, then each dataset’s documents and tables, with shared topics below. Links come from what belongs to what, shared table columns, document type and the appendix numbers that documents and tables mention. Click an item to draw lines to what it connects to and see its details. Click empty space to clear. A link shows that two assets share metadata, not that their contents agree.')
+with st.expander('What is an agent here?'):
+    st.markdown('A model plus a fixed set of read-only tools, locked to one workspace or dataset. **Run agent** plans which tools to use (exact cell lookup, table query, impact search, document search), runs them, and writes the answer. **Agent steps** shows what ran. Switch the agent off to review evidence yourself before answering.')
+with st.expander('How do primary and assistant agents work together?'):
+    st.markdown('A workspace has one **primary** agent and any number of **assistants**. When a question has one of an assistant’s keywords, the primary invokes it and its tools run first. A question with two parts, such as a trace and a deadline, is split between them.')
+with st.expander('How do I create an agent?'):
+    st.markdown('Open **More → Agents**. Give it a name, a role, the workspace to attach to, its tools, the keywords that call it and routing instructions. It applies to the next question.')
+with st.expander('Can I trace a cell through its SQL?'):
+    st.markdown('Yes, when a cell lineage asset is in the workspace. Name the cell, or give product, currency and column, and ask for its SQL or lineage. The lineage assistant shows a written explanation, the flow from report to staging tables and each level’s SQL. The explanation is written by a model on this machine unless the agent allows an online one. The queries are read, not run, and the written text can be wrong, so check it against the SQL.')
+
 st.subheader('Check the answer')
 with st.expander('Where do the sources and the judge result appear?'):
     st.markdown('Below the answer. **Judge evaluation** shows a verdict and one card each for accuracy, grounding and citation support. **Sources** is a scrolling box; click a citation to open the passage in a side panel.')

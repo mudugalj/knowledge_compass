@@ -164,23 +164,14 @@ class RAGCollection:
             options.setdefault("source_type", []).extend(sorted(kinds))
         return options
 
-    def retrieve(self, question: str, limit=None, filters: Filters | None = None, csv_plans=None) -> list[dict]:
-        """Filter first, embed each query once, then rank across sources."""
+    def require_ready(self):
         if not self.sources or not all(ok for _, ok in self.cache_status()):
             raise ValueError("Review missing or changed sources before asking a question.")
+
+    def documents(self, question: str, limit=None, filters: Filters | None = None) -> list[dict]:
+        """Ranked passages from documents and code files only."""
         filters = filters or Filters()
         self.eligible_count = 0
-        missing = [s["label"] for s in self.tables if needs_import(s)]
-        if missing and csv_plans is None:
-            raise ValueError("Load these data files into a table on Index or exclude them first. " + ", ".join(missing))
-        # An all-family count must cover every mapped cell. Restricting it to
-        # whichever Markdown sections rank in the first few results loses families.
-        for source in self.tables:
-            catalog = source.get("binding", {}).get("family_catalog")
-            if catalog:
-                check_inputs(catalog)
-                if csv_plans is None and not filters.topic and family_query(question, catalog):
-                    return table_evidence(self.tables, question, [], None, filters, limit or self.top_k)
         embed = self.pipelines[0][1].embedder.embed if self.pipelines else None
         topic = embed(filters.topic) if filters.topic.strip() and embed else None
         query_vector = None
@@ -209,7 +200,25 @@ class RAGCollection:
                 candidates.append(dict(hit, local_location=hit["location"], source_file=source["label"],
                                        location=f"{source['label']}::{hit['location']}"))
         candidates.sort(key=lambda item: item["score"], reverse=True)
-        documents = diversify(candidates, limit or self.top_k)
+        return diversify(candidates, limit or self.top_k)
+
+    def retrieve(self, question: str, limit=None, filters: Filters | None = None, csv_plans=None) -> list[dict]:
+        """Filter first, embed each query once, then rank across sources."""
+        self.require_ready()
+        filters = filters or Filters()
+        self.eligible_count = 0
+        missing = [s["label"] for s in self.tables if needs_import(s)]
+        if missing and csv_plans is None:
+            raise ValueError("Load these data files into a table on Index or exclude them first. " + ", ".join(missing))
+        # An all-family count must cover every mapped cell. Restricting it to
+        # whichever Markdown sections rank in the first few results loses families.
+        for source in self.tables:
+            catalog = source.get("binding", {}).get("family_catalog")
+            if catalog:
+                check_inputs(catalog)
+                if csv_plans is None and not filters.topic and family_query(question, catalog):
+                    return table_evidence(self.tables, question, [], None, filters, limit or self.top_k)
+        documents = self.documents(question, limit, filters)
         data = table_evidence(self.tables, question, documents, csv_plans, filters, limit or self.top_k)
         try:
             cells = cell_evidence(question, self.big)
@@ -228,7 +237,8 @@ class RAGCollection:
             return []
         groups: dict[str, list] = {}
         for source in self.big:
-            groups.setdefault(source.dataset, []).append(source)
+            if not source.private:  # lineage SQL never goes into a model prompt
+                groups.setdefault(source.dataset, []).append(source)
         ranked = []
         for members in groups.values():
             try:

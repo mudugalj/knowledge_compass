@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..evidence import pin
 from ..tables.storage import checksum
-from .store import BigTable, connect
+from .store import BigTable, connect, glossary_for
 from .text2sql import Complete, ask
 
 MIN_WORD = 4  # shorter words are too common to show that a question is about this data
@@ -23,7 +23,8 @@ class BigSource:
         self.label = member["label"]
         self.path = Path(member["path"])
         self.tables = [BigTable(**t) for t in member["tables"]]
-        self.glossary = member.get("glossary", "")
+        # Read the file as it is now; the saved dataset's copy is only a fallback.
+        self.glossary = glossary_for(self.path) or member.get("glossary", "")
 
     def columns(self) -> set[str]:
         """Lower-cased column names, minus the generic ones that say nothing about how files link."""

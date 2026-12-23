@@ -175,6 +175,13 @@ RAG_W_METADATA=0.4 python -m rag_core.suite_run data/mas610 data/questions/mas61
 
 `--no-answer` measures retrieval only (fast, no model call). Each run writes a Markdown report. Question builders are in `data/questions/`.
 
+## A judge can pass a wrong SQL answer
+
+Question `mas610-67` (Loans and Advances dimensions and reports), local Qwen3 8B with an online judge. The model
+searched `%Loans%` OR `%Advances%` and added `LIMIT 50`, silently dropping 15 of 65 rows. Two reports were missed,
+two wrongly listed, and the judge scored 5/5 because it only sees the returned rows. Fixes: detect the cut-off and
+cap the judge score in code, ask for grouped results, and define the term with an example query in the glossary.
+
 ## 9. Ideas to try next
 
 - Write 20 of your own questions and re-run everything.

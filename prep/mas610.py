@@ -52,6 +52,20 @@ One row per calculated cell on the Excel form template.
 One row per allowed value of an XSD type.
 - `type`: the type name. `value`: the allowed code. `label` and `documentation`: its meaning, where given.
 
+## Business terms
+- "Loans and Advances" is written `LoansAdvances` or `Loans And Advances` inside `dimensions`. Match it with
+  `regexp_matches(dimensions, '(?i)loans ?(and )?advances')`. Never search for "Loans" or "Advances" on their own.
+- `dimensions` holds `key=value` pairs separated by `;`. The dimension is the part before `=`.
+
+Example: which dimensions do Loans and Advances cells use, and which reports use them?
+```sql
+SELECT trim(split_part(d, '=', 1)) AS dimension, COUNT(*) AS cells,
+       string_agg(DISTINCT report, ', ' ORDER BY report) AS reports
+FROM (SELECT report, unnest(string_split(dimensions, ';')) AS d FROM taxonomy
+      WHERE regexp_matches(dimensions, '(?i)loans ?(and )?advances')) AS matched
+GROUP BY 1 ORDER BY cells DESC
+```
+
 Example: which reports contain more than 20 cells? `SELECT report, COUNT(*) FROM taxonomy GROUP BY report HAVING COUNT(*) > 20`.
 """
 

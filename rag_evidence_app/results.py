@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from rag_core.bigdata.text2sql import split_text, without_repeated_rows
+from rag_core.bigdata.text2sql import CUT_OFF, split_text, without_repeated_rows
 from rag_core.judging import ratings
 from rag_core.catalog import ONLINE
 from rag_core.tables.storage import ENGINES
@@ -52,7 +52,7 @@ def friendly(model):
     return next((spec["name"] for spec in ONLINE.values() if spec["model_id"] == model), None) or model_name(model)
 
 
-VERDICT_COLOURS = {"supported": "green", "partially_supported": "orange"}
+VERDICT_COLOURS = {"supported": "green", "partly_supported": "orange"}
 
 
 def show_judge(judge, name):
@@ -202,6 +202,8 @@ def show_result(record, images):
                 st.text(record["answer"])
         elif record.get("status") != "calculated":
             st.markdown(text)
+        if any(CUT_OFF in row["text"] for row in evidence):
+            st.warning("A query result was cut off at the row limit. Lists and counts in this answer may be incomplete.")
         if unknown:
             st.warning(f"{len(unknown)} citation(s) could not be matched to the retrieved evidence.")
             with st.expander("Review unmatched citations"):

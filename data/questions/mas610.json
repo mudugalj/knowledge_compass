@@ -951,6 +951,23 @@
    "expected_output": {
     "negative": false
    }
+  },
+  {
+   "id": "mas610-67",
+   "query": "What are the key dimensions used for Loans and Advances reporting cells, and which reports currently use them?",
+   "tags": [
+    "regression",
+    "text-to-sql"
+   ],
+   "expected_output": {
+    "facts": [
+     "Bk_Assetcontinitemco",
+     "Bk_Days",
+     "Bk_FairValueHierarchy",
+     "E_3_I_II",
+     "G1_1"
+    ]
+   }
   }
  ]
 }

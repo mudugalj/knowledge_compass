@@ -119,7 +119,7 @@ A question first finds the relevant jobs and steps through narration, then the S
 | Folder | What it tests | Questions |
 | --- | --- | --- |
 | `data/acme/` | **A connected case.** Multi-tab Excel, quarter-on-quarter results in Markdown, Excel and PDF, a policy PDF, and 151,200 orders in Parquet. One question often needs several of them. Regenerate with `python data/acme/generate.py` | 17 |
-| `data/mas610/` | A regulatory reporting kit: notices, FAQs, CSV reference tables, XSD and sample XML | 61 |
+| `data/mas610/` | A regulatory reporting kit: notices, FAQs, CSV reference tables, XSD and sample XML | 62 |
 | `data/biochem/` | A 480-slide lecture PDF | 28 |
 | `data/jsons/` | 15 sample Spark pipeline jobs in 5 modules (53 sources, 167 steps, 4,988 columns), with run-order files | 14 |
 | `data/fixtures/` | One small file of each type, with known answers | 12 |

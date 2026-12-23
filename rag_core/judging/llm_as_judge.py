@@ -7,6 +7,7 @@ from ..catalog import DEFAULTS, ONLINE, audit_model, authorize, supports_images
 from ..generation import get_generator
 from ..secrets import load_local_env
 from ..evaluation import validate_matches
+from ..bigdata.text2sql import CUT_OFF
 
 
 CRITERIA = {
@@ -60,6 +61,18 @@ def parse_score(raw):
     return obj
 
 
+def flag_cut_off(score, evidence):
+    """A judge sees only the returned rows, so it cannot notice the missing ones. Enforce that here."""
+    if not any(CUT_OFF in item.get("text", "") for item in evidence):
+        return score
+    note = "A query result was cut off at the row limit, so the answer cannot be confirmed as complete."
+    reasons = dict(score.get("reasons", {}))
+    reasons["correctness"] = f"{note} {reasons.get('correctness', '')}".strip()
+    return {**score, "correctness": min(score["correctness"], 3), "correction_required": True,
+            "likely_issue": "retrieval", "rationale": f"{note} {score['rationale']}", "reasons": reasons,
+            "overall": "partly_supported" if score["overall"] == "supported" else score["overall"]}
+
+
 def ratings(judge):
     """Expose a shared display format to the CLI and Streamlit without changing stored score keys."""
     for field, (label, meaning) in CRITERIA.items():
@@ -84,7 +97,7 @@ class LLMAsJudge:
         text = (f"Question:\n{question}\nAll evidence:\n{source}\n\n"
                 f"Answer to evaluate for correctness and groundedness:\n{content}\n\n"
                 f"Citation check only — original answer with pointers:\n{answer}")
-        return parse_score(self._ask(RUBRIC, text, images))
+        return flag_cut_off(parse_score(self._ask(RUBRIC, text, images)), evidence)
 
     def assess_claims(self, question, answer, claims, evidence, facts):
         """Run a separate review. The answer model never sees reference facts."""

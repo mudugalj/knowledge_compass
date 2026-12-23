@@ -150,6 +150,10 @@ with st.expander("Where do the sources and the judge result appear?"):
     st.write("Both sit below the answer. **Judge evaluation** shows the verdict, then one card each for "
              "accuracy, grounding and citation support. **Sources** is a short scrolling box. Click a citation "
              "number to open that passage in a side panel.")
+with st.expander("Why does it say a query result was cut off?"):
+    st.write("A query shows at most 50 rows. When more exist, the answer carries a warning and the judge cannot "
+             "rate it complete. Ask for one row per report or item, narrow the question, or add the wording your "
+             "data uses for a business term to **glossary.md** next to the file.")
 with st.expander("How do I narrow a question or correct a result?"):
     st.write("Pick one dataset. **Document Q&A** explains the evidence. **Specification** looks for exact "
              "excerpts. **Structured** uses table facts. Try a precise question with a file name, page 12 "

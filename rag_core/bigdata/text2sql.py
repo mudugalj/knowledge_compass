@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 import duckdb
 
 MAX_ROWS = 50
+CUT_OFF = f"(first {MAX_ROWS} rows shown; the result is cut off, so lists and counts from it are incomplete)"
+CAP = re.compile(r"\s+limit\s+(\d+)\s*$", re.I)
 FORBIDDEN = re.compile(r"\b(attach|copy|export|install|load|pragma|set|call|create|insert|update|delete|drop|alter|"
                        r"read_\w+|glob|write_\w+|httpfs)\b", re.I)
 Complete = Callable[[str], str]
@@ -29,7 +31,7 @@ class SqlResult:
             return f"The query could not be run: {self.error}"
         head = "| " + " | ".join(self.columns) + " |\n| " + " | ".join("---" for _ in self.columns) + " |"
         body = "\n".join("| " + " | ".join(format_value(v) for v in row) + " |" for row in self.rows)
-        note = f"\n(first {MAX_ROWS} rows shown)" if self.truncated else ""
+        note = f"\n{CUT_OFF}" if self.truncated else ""
         return f"SQL: {self.sql}\n{head}\n{body}{note}" if self.rows else f"SQL: {self.sql}\nNo rows matched."
 
 
@@ -87,11 +89,12 @@ def check(sql: str) -> str:
     """Return the query if it is safe to run, otherwise raise ValueError with a reason."""
     if not sql:
         raise ValueError("No SQL was produced.")
-    if ";" in sql:
+    bare = re.sub(r"'[^']*'", "''", sql)  # text inside quotes is data, not SQL
+    if ";" in bare:
         raise ValueError("Only a single statement is allowed.")
     if not re.match(r"\s*(select|with)\b", sql, re.I):
         raise ValueError("Only SELECT queries are allowed.")
-    if FORBIDDEN.search(re.sub(r"'[^']*'", "''", sql)):
+    if FORBIDDEN.search(bare):
         raise ValueError("That query uses a command that is not allowed.")
     return sql
 
@@ -111,8 +114,11 @@ def prompt(question: str, schema: str, glossary: str, error: str = "", previous:
     retry = f"\nYour previous query was:\n{previous}\nIt failed with: {error}\nFix it.\n" if error else ""
     return (
         "You write one DuckDB SQL query that answers the question. Use only the tables and columns below. "
-        f"Return a single SELECT inside a ```sql block and nothing else. Add LIMIT {MAX_ROWS} unless the query "
-        "is an aggregate. Double-quote identifiers. Match text values exactly as shown in the example rows. "
+        f"Return a single SELECT inside a ```sql block and nothing else. Only {MAX_ROWS} rows can be shown: add LIMIT "
+        "only when the question asks for a top or sample. For 'which reports, items or types' questions return one "
+        "row per group, using GROUP BY with count and string_agg, so the whole list fits. Treat a multi-word business "
+        "term as one term: never match its words separately, follow the glossary spelling, and put brackets around "
+        "OR conditions. Double-quote identifiers. Match text values exactly as shown in the example rows. "
         "If the question has several parts, answer all of them in ONE query, for example one scalar subquery per part. "
         "Tables may be joined on columns that carry the same meaning, as the glossary describes.\n\n"
         f"{schema}\n\n" + (f"Business glossary:\n{glossary}\n\n" if glossary else "") +
@@ -120,6 +126,10 @@ def prompt(question: str, schema: str, glossary: str, error: str = "", previous:
 
 
 def run(db: duckdb.DuckDBPyConnection, sql: str) -> SqlResult:
+    # A LIMIT at or above the cap would hide that rows were dropped, so fetch one extra row ourselves instead.
+    cap = CAP.search(sql)
+    if cap and int(cap[1]) >= MAX_ROWS:
+        sql = sql[:cap.start()]
     cursor = db.execute(check(sql))
     rows = cursor.fetchmany(MAX_ROWS + 1)
     return SqlResult(sql, [d[0] for d in cursor.description], rows[:MAX_ROWS], len(rows) > MAX_ROWS)

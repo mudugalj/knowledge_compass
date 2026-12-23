@@ -116,6 +116,8 @@ From a terminal: `python -m rag_core.suite_run <folder> <questions.json> [--no-a
 | A file is skipped | It is not one of the allowed formats. Convert it first. |
 | Counts are wrong or empty | Use *Database + chunks* or *Database only* for that table, and describe the columns in `glossary.md`. |
 | A policy or slide never appears | Its wording may be crowded out by table rows. Name the document or the period in the question. |
+| "A query result was cut off" | Only 50 rows fit. Ask for one row per report or item, or narrow the question. |
+| A business term is matched wrongly | Write how your data spells it, with an example query, in `glossary.md`. It applies from the next question. |
 | The answer ignores a file | Check the file is in the dataset (Datasets & models), and that its status is ready. |
 | Build is slow | Large tables take minutes to embed. Use *Database only* or `<file>.narrate.txt`. |
 | Page shows an old error after you changed code | Restart `python run_local.py`. |

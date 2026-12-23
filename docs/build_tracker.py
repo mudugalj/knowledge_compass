@@ -135,6 +135,10 @@ ROWS = [
     ("6", "Answering", "Readable judge result", "The judge panel should look better on screen.",
      "Verdict badge, model name, three side-by-side score cards with reasons.", "Done", "Checked in Chrome", ""),
 
+    ("6", "Structured data (SQL)", "No silent cut-off", "A wrong, partial list scored 5/5.",
+     "Cut-off results are flagged and cannot be judged complete; grouped queries asked for; business term in the glossary.",
+     "Done", "mas610-67; tests/test_sql_completeness.py", ""),
+
     # Evaluation
     ("1", "Evaluation", "Evaluation page", "Review an answer claim by claim; keep reference questions; history.", "Existing page.", "Done", "", ""),
     ("5", "Evaluation", "Run a question file", "Run a whole set of questions with known answers from the app.", "New mode on the Evaluation page.", "Re-verify",

@@ -51,6 +51,8 @@ python -m rag_core.suite_run data/mas610 data/questions/mas610.json --no-answer 
 
 **You decide per table.** On the Sources page every data file has a *Use* dropdown: *Database + chunks*, *Database only* or *Chunks only*. The size rule only sets the default. A table converted from JSON may read better as text however long it is; a long embedding run is flagged with an estimate (about 3 minutes for 30,000 rows, 7 for 80,000). To narrate chosen columns, list them in `<file>.narrate.txt`.
 
+**Workspaces.** Group datasets under *Datasets & models* and ask across all of them; indexes are reused. Table queries run per dataset.
+
 **One project, many files.** Put everything for one project in one folder and build it once. Files link through shared keys, so one question can use several of them: text-to-SQL sees every table that shares a column with the tables the question is about and can join them. Tell it how the files link in a `glossary.md` in the folder (keys, joins, column meanings): see `data/chunking_demo/glossary.md`. A single PDF works the same way, with nothing else needed.
 
 **Inputs are curated first.** The app takes PDF, PowerPoint, Markdown, Excel (many tabs), CSV and Parquet. Convert XML, XSD, JSON and database tables before they come in (`prep/` has the MAS610 example).

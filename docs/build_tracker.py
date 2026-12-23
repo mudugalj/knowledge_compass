@@ -139,6 +139,25 @@ ROWS = [
      "Cut-off results are flagged and cannot be judged complete; grouped queries asked for; business term in the glossary.",
      "Done", "mas610-67; tests/test_sql_completeness.py", ""),
 
+    ("6", "Structured data (SQL)", "Questions by role", "Regulator, analyst, impact analysis, PM and workload questions should work.",
+     "report_overview became a SQL table; glossary defines forms and has example queries; SQL writer may decline; short source label.",
+     "Done", "data/questions/mas610_personas.json (18); tests/test_mas610_glossary.py", "Local Qwen3 8B: 16/18 role questions on the last full run; misses are the written summary of long tables (dropped codes, wrong total). Cell questions: 3/4 by wording match, answers correct."),
+    ("6", "Structured data (SQL)", "Large results in several passes", "Fetch beyond 50 rows in iterations, keep notes, then combine.",
+     "Today a cut-off result is flagged and cannot be judged complete.", "Parked", "", "Page through results, summarise each page, merge"),
+
+    ("6", "App and experience", "Workspaces", "One workspace holds several datasets; questions and retrieval work across them.",
+     "rag_core/workspaces.py; chosen on Ask, managed under Datasets & models; documents ranked together, SQL per dataset.",
+     "Done", "tests/test_workspaces.py", "Cross-dataset joins; workspace in Evaluation and the command line"),
+    ("6", "App and experience", "Generic FAQ", "The FAQ should not name one project; explain flattening nested files.",
+     "FAQ rewritten around workspaces, file preparation, asking and checking.", "Done", "FAQ page", ""),
+
+    ("6", "App and experience", "Cell logic questions", "Users quote a cell reference and want the underlying logic.",
+     "rag_core/bigdata/cells.py: exact lookup of definition, formula, inputs and dependents across datasets.",
+     "Done", "tests/test_cell_lookup.py", "References to other sheets are not traced"),
+    ("6", "App and experience", "Organisation taxonomy dataset", "Link cells to the organisation's own fields and rules.",
+     "Lookup already joins any table with report and cell columns from another dataset in the workspace.",
+     "Planned", "tests/test_cell_lookup.py (sample logic table)", "Needs the organisation's real logic file"),
+
     # Evaluation
     ("1", "Evaluation", "Evaluation page", "Review an answer claim by claim; keep reference questions; history.", "Existing page.", "Done", "", ""),
     ("5", "Evaluation", "Run a question file", "Run a whole set of questions with known answers from the app.", "New mode on the Evaluation page.", "Re-verify",

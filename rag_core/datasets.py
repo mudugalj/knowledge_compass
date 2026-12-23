@@ -196,6 +196,8 @@ def existing_indexes(saved: dict[str, Dataset]) -> dict[str, Dataset]:
 def resolve_sources(ds):
     """Restore exactly the saved members, including the original SQL import revision."""
     ds.validate()
+    if getattr(ds, "parts", None):  # a workspace resolves each of its datasets
+        return ds.resolve()
     rows = []
     for member in ds.members:
         row = dict(member)

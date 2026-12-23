@@ -118,7 +118,8 @@ def prompt(question: str, schema: str, glossary: str, error: str = "", previous:
         "only when the question asks for a top or sample. For 'which reports, items or types' questions return one "
         "row per group, using GROUP BY with count and string_agg, so the whole list fits. Treat a multi-word business "
         "term as one term: never match its words separately, follow the glossary spelling, and put brackets around "
-        "OR conditions. Double-quote identifiers. Match text values exactly as shown in the example rows. "
+        "OR conditions. Double-quote identifiers. Return only values stored in the tables: never type facts, dates or "
+        "descriptions into the query yourself. Reply NONE instead of SQL only if NO part of the question can be answered from the tables. Match text values exactly as shown in the example rows. "
         "If the question has several parts, answer all of them in ONE query, for example one scalar subquery per part. "
         "Tables may be joined on columns that carry the same meaning, as the glossary describes.\n\n"
         f"{schema}\n\n" + (f"Business glossary:\n{glossary}\n\n" if glossary else "") +
@@ -140,7 +141,12 @@ def ask(question: str, db: duckdb.DuckDBPyConnection, tables: list[str], complet
     schema = describe(db, tables)
     sql, error = "", ""
     for _ in range(2):
-        sql = extract_sql(complete(prompt(question, schema, glossary, error, sql)))
+        reply = complete(prompt(question, schema, glossary, error, sql))
+        if reply.strip().strip("`.").upper() == "NONE":
+            return SqlResult("")  # the tables do not hold this; let the documents answer
+        sql = extract_sql(reply)
+        if sql and not re.search(r"\bfrom\b", re.sub(r"'[^']*'", "''", sql), re.I):
+            return SqlResult("")  # a query that reads no table can only repeat what the model typed
         try:
             return run(db, sql)
         except (ValueError, duckdb.Error) as exc:

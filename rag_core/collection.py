@@ -13,7 +13,8 @@ from rag_core.evidence import budget, check_revision, respond
 from rag_core.csv_evidence import table_evidence
 from rag_core.retrieval.filters import Filters, choices, select
 
-from rag_core.bigdata.source import MAX_JOINED_TABLES, BigSource
+from rag_core.bigdata.cells import cell_evidence
+from rag_core.bigdata.source import MAX_DATASETS_QUERIED, MAX_JOINED_TABLES, BigSource
 from rag_core.connectors.capabilities import detect as _connector_for, is_table, NATIVE, needs_import
 from rag_core.tables.storage import checksum
 from rag_core.tables.bulk import expand_tables
@@ -210,25 +211,45 @@ class RAGCollection:
         candidates.sort(key=lambda item: item["score"], reverse=True)
         documents = diversify(candidates, limit or self.top_k)
         data = table_evidence(self.tables, question, documents, csv_plans, filters, limit or self.top_k)
-        data += self.sql_evidence(question)
+        try:
+            cells = cell_evidence(question, self.big)
+        except Exception:  # an unreadable table must never break the answer
+            cells = []
+        # An exact cell lookup beats a model-written query, so it replaces it.
+        data = cells + data if cells else data + self.sql_evidence(question)
         return budget(data + documents, limit or self.top_k)
 
     def sql_evidence(self, question: str) -> list[dict]:
-        """Text-to-SQL over the big data files the question seems to be about. Silent when it cannot help."""
+        """Text-to-SQL over the big data files the question seems to be about. Silent when it cannot help.
+
+        In a workspace each dataset is queried on its own, best match first. Files join within a dataset only."""
         complete = getattr(self.generator, "complete", None)
         if not complete:
             return []
-        try:
-            about = [s for s in self.big if s.relevant(question)]
-            if not about:
-                return []
-            # Files that share a column with the ones asked about can be joined to them (ticket to change, report to rule).
-            keys = set().union(*(s.columns() for s in about))
-            linked = [s for s in self.big if s not in about and s.columns() & keys]
-            tables = BigSource.joined((about + linked)[:MAX_JOINED_TABLES])
-            return tables.evidence(question, complete)
-        except Exception:  # a failed side query must never break the answer
-            return []
+        groups: dict[str, list] = {}
+        for source in self.big:
+            groups.setdefault(source.dataset, []).append(source)
+        ranked = []
+        for members in groups.values():
+            try:
+                scores = {id(s): s.score(question) for s in members}
+            except Exception:  # an unreadable table only loses its own dataset
+                continue
+            if best := max(scores.values()):
+                ranked.append((best, [s for s in members if scores[id(s)]], members))
+        ranked.sort(key=lambda item: -item[0])
+        rows = []
+        for best, about, members in ranked[:MAX_DATASETS_QUERIED]:
+            if best * 2 < ranked[0][0]:  # far weaker than the best match
+                continue
+            try:
+                # Files that share a column with the ones asked about can be joined to them (ticket to change).
+                keys = set().union(*(s.columns() for s in about))
+                linked = [s for s in members if s not in about and s.columns() & keys]
+                rows += BigSource.joined((about + linked)[:MAX_JOINED_TABLES]).evidence(question, complete)
+            except Exception:  # a failed side query must never break the answer
+                continue
+        return rows
 
     def answer(self, question: str, evidence: list[dict], include_images: bool = True, profile="document") -> dict:
         """Generate one answer with evidence and any retrieved PDF page images."""

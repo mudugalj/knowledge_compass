@@ -151,7 +151,7 @@ def show_result(record, images):
     with st.container(border=True, key="rag_answer"):
         st.subheader("Answer")
         if record.get("dataset"):
-            st.text(f"Dataset · {record['dataset']}")
+            st.text(record['dataset'] if record['dataset'].startswith('Workspace · ') else f"Dataset · {record['dataset']}")
         mode = {True: "/think", False: "/no_think", None: "Model default"}[record.get("think")]
         model_label = "Direct query" if record.get("status") == "calculated" else f"{friendly(record['answer_model'])} · {mode}"
         st.caption(f"{model_label} · {len(cited)} of {len(groups)} locations cited")

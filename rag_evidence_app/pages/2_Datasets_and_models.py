@@ -14,6 +14,7 @@ from rag_core.datasets import existing_indexes, saved_datasets
 from rag_core.connectors.capabilities import is_document
 from rag_core.index_cache import digest
 from rag_core.local_models import model_name
+from rag_core.workspaces import delete_workspace, save_workspace, saved_workspaces
 from rag_core.secrets import load_local_env
 from rag_evidence_app.browser import require_local_session
 from rag_evidence_app.index_admin import index_admin
@@ -41,8 +42,33 @@ with st.container(border=True, key="index_settings"):
         state.next_encoder = encoder
     st.caption("This choice applies when building indexes. Saved datasets keep their original encoder for questions.")
 
-st.subheader("Dataset library")
 saved = saved_datasets()
+st.subheader("Workspaces")
+st.caption("Group datasets so one question searches all of them. Indexes are reused.")
+spaces = saved_workspaces()
+with st.container(border=True, key="workspaces"):
+    if spaces:
+        st.dataframe([{"Workspace": name, "Datasets": ", ".join(p if p in saved else f"{p} (missing)" for p in parts)}
+                      for name, parts in spaces.items()], hide_index=True, width="stretch")
+    edit = st.selectbox("Edit workspace", list(spaces), index=None, placeholder="New workspace", key="workspace_edit")
+    title = st.text_input("Workspace name", value=edit or "", key=f"workspace_name_{edit}", max_chars=100)
+    members = st.multiselect("Datasets in this workspace", list(saved), key=f"workspace_parts_{edit}",
+                             default=[p for p in spaces.get(edit, []) if p in saved])
+    with st.container(horizontal=True):
+        if st.button("Save workspace", icon=":material/save:", key="workspace_save"):
+            try:
+                save_workspace(title, members)
+            except (OSError, ValueError) as error:
+                st.warning(str(error))
+            else:
+                state.removal_notice = f"Saved workspace {title.strip()}. Choose it on the Ask page."
+                st.rerun()
+        if edit and st.button("Delete workspace", icon=":material/delete:", key="workspace_delete"):
+            delete_workspace(edit)
+            state.removal_notice = f"Deleted workspace {edit}. Its datasets are unchanged."
+            st.rerun()
+
+st.subheader("Dataset library")
 choices = {**saved, **existing_indexes(saved)}
 if not choices:
     st.info("Create your first dataset on the Sources page.")

@@ -41,6 +41,8 @@ Optional files that make answers better:
 
 One PDF on its own works too. You do not need the optional files.
 
+A **dataset** is one folder built together. A **workspace** groups datasets so one question searches all of them.
+
 ## 2. Scan the folder (Sources page)
 
 1. Open **Sources**. Paste the folder path.
@@ -82,9 +84,21 @@ Open **Review metadata tags used for filtering** with documents ticked. You see 
 
 Cancel with the Stop button at the top right if needed. A stopped build keeps what was finished.
 
+## Group datasets into a workspace
+
+**More → Datasets & models → Workspaces**: name it, choose datasets, **Save workspace**, then pick **Workspace · name** on **Ask**. Indexes are reused. Datasets must share one embedding model. Documents are ranked together; table queries run per dataset (up to three best matches), so keep files that must be joined in one dataset.
+
+Flatten nested files (XSD, XML, JSON) into tables first, one row per element, value or step with readable names: answers are easier to read and cite, and counting and impact questions work.
+
+## Ask for the logic of a cell
+
+Name the report and cell (`cell C29 in report B1` or `B1!C29`). The app reads the label, formula, input cells and dependents from every table that has `report` and `cell` columns, without a model writing the query.
+
+**Your organisation's logic:** make a CSV or Excel table with `report`, `cell` and your own columns (internal field, source system, rule, owner; `formula` is traced). Put it in its own dataset, load it as Database and add that dataset to the workspace.
+
 ## 7. Ask (Ask page)
 
-1. Choose the dataset.
+1. Choose a workspace or a dataset.
 2. Choose the **Answer model** and, if you want a second opinion, the **Judge model**. *Online* models send your question and the kept evidence to Anthropic. If a choice cannot be used, a warning says why and **Find evidence** stays disabled.
 3. Type a question. Press **Find evidence**. You see the passages and, for data questions, the SQL and its result table.
 4. Untick any evidence you distrust. For an online model, tick the approval box. Press **Generate answer**.
@@ -94,6 +108,18 @@ Cancel with the Stop button at the top right if needed. A stopped build keeps wh
 Changing a model clears the current evidence; press **Find evidence** again.
 
 Ask exact questions in exact terms ("How many P1 incidents were opened in 2025?"). Ask meaning questions in plain words ("What did we do when the connection pool ran out?"). Name an id or a period when you have one: the app uses it.
+
+### Questions by role (MAS610 example)
+
+| Role | Example | Answered from |
+| --- | --- | --- |
+| Regulatory user | By when must quarterly forms be submitted? | The Notice |
+| Business analyst | How is TOTAL ASSETS calculated in B1? | `template_formulas` |
+| Technical, impact analysis | If Bk_Residency changes, which reports and cells are affected? | `taxonomy` |
+| Project manager | Which annexes sit under Appendix B2? | `report_overview` |
+| Workload planning | How many forms does a foreign bank file each quarter? | `report_overview` |
+
+Run the whole set with `python -m rag_core.suite_run data/mas610 data/questions/mas610_personas.json`.
 
 ## 8. Check quality (Evaluation page)
 

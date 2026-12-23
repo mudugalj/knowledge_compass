@@ -8,6 +8,7 @@ import streamlit as st
 from rag_core.collection import discover_sources
 from rag_core.datasets import Dataset, existing_indexes, saved_datasets
 from rag_core.local_models import EMBEDDERS, configured
+from rag_core.workspaces import Workspace, open_workspaces
 from rag_evidence_app.import_controls import attach_imports
 from rag_evidence_app.search_controls import clear_filters
 
@@ -172,18 +173,21 @@ def select_dataset():
         while label in choices:
             label += " *"
         choices[label] = draft
+    spaces = {f"Workspace · {name}": space for name, space in open_workspaces().items()}
+    choices = {**spaces, **choices}
     if not choices:
         return None
     if state.get("ask_dataset") not in choices:
         previous = state.get("active_dataset")
         state.ask_dataset = previous if previous in choices else (label if draft and draft.name else next(iter(choices)))
-    selected = st.selectbox("Dataset", list(choices), key="ask_dataset",
-                            help="Questions and citations use only the files in this selection.")
+    selected = st.selectbox("Workspace or dataset", list(choices), key="ask_dataset",
+                            help="A workspace searches all its datasets together. Citations name the dataset.")
     ds = choices[selected]
     count = len(ds.members)
-    st.caption(f"{count:,} file" + ("s" if count != 1 else ""))
+    inside = f"{len(ds.parts)} datasets · " if isinstance(ds, Workspace) else ""
+    st.caption(f"{inside}{count:,} file" + ("s" if count != 1 else ""))
     state.active_dataset = selected
-    if ds is not draft:
+    if ds is not draft and not isinstance(ds, Workspace):
         state.open_dataset = selected
     else:
         state.pop("open_dataset", None)

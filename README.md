@@ -17,7 +17,7 @@ Six steps, in the app (the full walk-through is in [docs/USER_GUIDE.md](docs/USE
 2. **Sources** · paste the folder path, press **Scan and choose** (or **Build all** for the defaults).
 3. **Choose** per table: database, chunks or both. Per document: chunking strategy (compare first if unsure) and metadata tags (accept or correct).
 4. **Load** the tables and **Embed** the documents. A live table shows each file's progress.
-5. **Ask** · pick the dataset, type a question, press **Find evidence**, untick anything you distrust, press **Generate answer**. Every claim is cited.
+5. **Ask** · pick the dataset and the answer (and optional judge) model, type a question, press **Find evidence**, untick anything you distrust, press **Generate answer**. Every claim is cited.
 6. **Evaluation** · run a question file with known answers, or review the last answer claim by claim.
 
 Or from the command line, with no UI:

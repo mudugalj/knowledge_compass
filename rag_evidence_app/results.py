@@ -4,6 +4,7 @@ import streamlit as st
 
 from rag_core.bigdata.text2sql import split_text, without_repeated_rows
 from rag_core.judging import ratings
+from rag_core.catalog import ONLINE
 from rag_core.tables.storage import ENGINES
 from rag_core.local_models import model_name
 from rag_core.metadata import cite_label
@@ -46,21 +47,32 @@ def family_sources(summary):
     st.text("Linked sources · " + " · ".join(summary["inputs"].values()))
 
 
+def friendly(model):
+    """Run records store the provider's model id. Show the configured name instead."""
+    return next((spec["name"] for spec in ONLINE.values() if spec["model_id"] == model), None) or model_name(model)
+
+
+VERDICT_COLOURS = {"supported": "green", "partially_supported": "orange"}
+
+
 def show_judge(judge, name):
     with st.container(border=True, key="judge_panel"):
-        st.subheader("Judge evaluation")
-        st.caption(model_name(name))
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.subheader("Judge evaluation", width="content")
+            if judge:
+                st.badge(judge["overall"].replace("_", " ").capitalize(),
+                         color=VERDICT_COLOURS.get(judge["overall"], "red"))
+        st.caption(friendly(name))
         if not judge:
             st.warning("The judge was unavailable for this answer.")
             return
-        st.write(f"**{judge['overall'].replace('_', ' ').capitalize()}**")
         st.text(judge["rationale"].replace("::", " · "))
-        st.caption("Rated against the selected evidence. These ratings cannot establish completeness.")
         scale = "5 meets the criterion fully · 4 minor gap · 3 material gap · 2 major gaps · 1 fails it"
-        for label, score, meaning, reason in ratings(judge):
-            metric, detail = st.columns([1, 1.9], vertical_alignment="center")
-            metric.metric(label, f"{score}/5", help=f"{meaning}\n\n{scale}")
-            detail.text(reason.replace("::", " · "))
+        scores = list(ratings(judge))
+        for column, (label, score, meaning, reason) in zip(st.columns(len(scores), gap="small"), scores):
+            with column.container(border=True, height="stretch"):
+                st.metric(label, f"{score}/5", help=f"{meaning}\n\n{scale}")
+                st.text(reason.replace("::", " · "))
         if judge["correction_required"]:
             st.warning(f"Correction recommended · {judge['likely_issue'].replace('_', ' ')}")
         else:
@@ -70,6 +82,7 @@ def show_judge(judge, name):
                 st.markdown(f"**{field.replace('_', ' ').capitalize()}**")
                 for item in judge[field]:
                     st.text("• " + item.replace("::", " · "))
+        st.caption("Rated against the selected evidence. These ratings cannot establish completeness.")
 
 
 def show_query_result(text):
@@ -140,7 +153,7 @@ def show_result(record, images):
         if record.get("dataset"):
             st.text(f"Dataset · {record['dataset']}")
         mode = {True: "/think", False: "/no_think", None: "Model default"}[record.get("think")]
-        model_label = "Direct query" if record.get("status") == "calculated" else f"{model_name(record['answer_model'])} · {mode}"
+        model_label = "Direct query" if record.get("status") == "calculated" else f"{friendly(record['answer_model'])} · {mode}"
         st.caption(f"{model_label} · {len(cited)} of {len(groups)} locations cited")
         hits = [r["metadata"]["schema"] for r in evidence if r.get("metadata", {}).get("schema")]
         if hits:

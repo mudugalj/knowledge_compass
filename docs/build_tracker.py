@@ -127,6 +127,13 @@ ROWS = [
     ("6", "Answering", "Long documentation", "How long can documentation or a specification run?",
      "Today about 1,100 words (1,536 token budget; 3,072 with thinking). Longer needs several steps.", "Planned", "", "Multi-step: split, answer each part, stitch"),
     ("6", "Answering", "Token limits shown", "Users should see the limits.", "Explained in chat only.", "Planned", "", "Put them in the FAQ and the style help"),
+    ("6", "Answering", "Model choice on the Ask page", "Picking an online model must use it; never fall back silently to the offline one.",
+     "Answer and judge pickers moved to Ask; an unusable choice explains why and disables Find evidence.", "Done",
+     "Online answer and online judge run in Chrome on acme; unit test", ""),
+    ("6", "Answering", "Sources no longer crowd the answer", "Citations took more than half the page.",
+     "Full-width answer, judge below, sources in a short scrolling box; a citation opens a side panel.", "Done", "Checked in Chrome", ""),
+    ("6", "Answering", "Readable judge result", "The judge panel should look better on screen.",
+     "Verdict badge, model name, three side-by-side score cards with reasons.", "Done", "Checked in Chrome", ""),
 
     # Evaluation
     ("1", "Evaluation", "Evaluation page", "Review an answer claim by claim; keep reference questions; history.", "Existing page.", "Done", "", ""),
@@ -143,6 +150,8 @@ ROWS = [
     ("5", "App and experience", "Retire Advanced index", "Fold index admin into Datasets & models.", "Removed from the menu; the file is kept.", "Done", "", "Delete the file when you decide"),
     ("6", "App and experience", "Homes for retired options", "PDF page-image mode, code files and MySQL had no place after the retirement.", "Not rehomed.", "Planned", "", "Decide where each goes"),
     ("4", "App and experience", "Accessibility and style", "Follow the Streamlit rules: labels, alt text, stretch width, sentence case.", "Applied to the new pages.", "Done", "", ""),
+    ("6", "App and experience", "Dark theme readability", "Plain text, scores, tabs and open FAQ headers were unreadable on the dark switch.",
+     "Colour rules added in workspace.css.", "Done", "Checked in Chrome on Ask and FAQ", ""),
     ("6", "App and experience", "Cosmetic", "'None' shows in the chunking column for data rows.", "Accepted for now.", "Parked", "", ""),
 
     # Admin
@@ -155,7 +164,7 @@ ROWS = [
     ("2", "Privacy and local use", "Credentials", "Never reach an index, prompt or answer.", "Dropped at parse time for pipeline JSON.", "Done", "Password question abstained correctly", ""),
 
     # Quality and docs
-    ("5", "Quality and documentation", "Tests and lint", "Keep a safety net.", "167 tests pass; ruff clean.", "Done", "", ""),
+    ("5", "Quality and documentation", "Tests and lint", "Keep a safety net.", "168 tests pass.", "Done", "", ""),
     ("5", "Quality and documentation", "README, guide, specification, learning log", "People will copy this as an example and need clear steps.", "README quick start; docs/USER_GUIDE.md (steps); docs/SPECIFICATION.md; learning log 5a to 5k.", "Done", "", ""),
     ("6", "Quality and documentation", "Developer notes", "Explain the code layout.", "Not updated for the staged build.", "Planned", "", "Update docs/DEVELOPER_NOTES.md"),
     ("5", "Quality and documentation", "This tracker", "One clean sheet from start to now.", "docs/build_tracker.py writes it.", "Done", "", "Update it when a status changes"),

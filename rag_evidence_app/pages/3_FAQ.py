@@ -135,6 +135,21 @@ with st.expander("Which model does what?"):
     st.write("Choose answer and judge models on **Ask**. **/no_think** favors speed. **/think** can spend more "
              "time generating an answer. The review shows retrieval steps and source matches. It does not "
              "display a model’s private reasoning. A hosted role requires authorization and approval to send data.")
+with st.expander("How do I use an online model?"):
+    st.write("Add these to the app’s **.env** file: **ANTHROPIC_API_KEY**, **RAG_ALLOW_HOSTED_ANSWER=1** to "
+             "answer online and **RAG_ALLOW_HOSTED_JUDGE=1** to judge online. Then pick a model marked "
+             "**Online** under **Answer model** or **Judge model** on **Ask**. Restart the app if you changed "
+             "a value that was already set.")
+    st.write("Your question and the evidence you keep are sent to Anthropic and billed to your key. Tick the "
+             "approval box before **Generate answer**. Embeddings and files stay on this machine.")
+with st.expander("Why is Find evidence disabled after I pick a model?"):
+    st.write("The chosen model cannot be used, and the app will not quietly switch to another one. Read the "
+             "warning under the model boxes: online calls may not be enabled, the API key may be missing or "
+             "a local model file may not be on disk.")
+with st.expander("Where do the sources and the judge result appear?"):
+    st.write("Both sit below the answer. **Judge evaluation** shows the verdict, then one card each for "
+             "accuracy, grounding and citation support. **Sources** is a short scrolling box. Click a citation "
+             "number to open that passage in a side panel.")
 with st.expander("How do I narrow a question or correct a result?"):
     st.write("Pick one dataset. **Document Q&A** explains the evidence. **Specification** looks for exact "
              "excerpts. **Structured** uses table facts. Try a precise question with a file name, page 12 "

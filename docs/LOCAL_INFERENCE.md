@@ -65,7 +65,7 @@ Dataset selections, saved reference questions and explicitly saved human evaluat
 
 ## V20.9 · Select answerer and judge independently
 
-The source of model choices is [models.json](../models.json). Restart the app after editing it. In **Datasets & models**, select **Answer model** and **Judge model**. **No judge** is the default. Judge ratings apply only to generated Q&A. The structured profile bypasses both models. An online model receives the assembled request for its role. File discovery and embedding remain local.
+The source of model choices is [models.json](../models.json). Restart the app after editing it. On **Ask**, select **Answer model** and **Judge model**. **No judge** is the default. Judge ratings apply only to generated Q&A. The structured profile bypasses both models. An online model receives the assembled request for its role. File discovery and embedding remain local.
 
 | Workflow | RAG_ANSWERER | RAG_JUDGE_MODEL |
 | --- | --- | --- |

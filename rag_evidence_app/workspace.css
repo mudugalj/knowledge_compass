@@ -28,6 +28,7 @@
  font-size:14px;border-radius:6px;padding:7px 12px}
 .kb-status {color:var(--kb-success);background:var(--kb-success-bg);border-radius:99px;padding:5px 10px;font-size:12px}
 .st-key-kb_top [data-testid="stPageLink"] a {color:var(--kb-muted);border-radius:7px}
+.st-key-kb_top [data-testid="stPageLink"] a * {color:inherit}
 .st-key-kb_top [data-testid="stPageLink"] a:hover {color:var(--kb-accent);background:var(--kb-soft)}
 .st-key-kb_top > div:has(.st-key-kb_theme),.st-key-kb_theme {margin-left:auto}
 .block-container :is(.st-key-dataset_panel,.st-key-question_panel,.st-key-answer_settings,.st-key-index_settings,
@@ -46,6 +47,14 @@
 .block-container button:hover {border-color:var(--kb-accent)}
 .st-key-question_panel textarea {font-size:16px;line-height:1.45}
 .st-key-rag_answer p {line-height:1.8;overflow-wrap:anywhere}
+/* Models often open with # headings. Keep them in proportion with the page. */
+.block-container .st-key-rag_answer [data-testid="stMarkdownContainer"] :is(h1,h2,h3,h4) {font-size:1.05rem;padding:6px 0 2px}
+/* st.text and st.metric keep the Streamlit theme colour on inner nodes, unreadable on the dark switch. */
+.block-container :is([data-testid="stText"],[data-testid="stMetricValue"],[data-testid="stMetricLabel"]) * {color:var(--kb-ink)}
+.block-container [data-testid="stExpander"] summary {background:var(--kb-card);color:var(--kb-ink)}
+.block-container [data-testid="stExpander"] summary p {color:var(--kb-ink)}
+/* The judge card is already bordered. */
+.block-container .st-key-judge_panel [data-testid="stMetric"] {border:0;padding:0;background:none}
 .st-key-rag_answer a[href^="#evidence-"] {display:inline-block;vertical-align:super;
  font-size:11px;padding:2px 7px;margin:0 2px;border-radius:20px;background:var(--kb-soft);
  color:var(--kb-accent);font-weight:650;line-height:1.5;text-decoration:none}

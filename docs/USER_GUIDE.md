@@ -11,7 +11,15 @@ source ../.venv-rag/bin/activate
 python run_local.py          # opens http://127.0.0.1:8501
 ```
 
-Everything runs on your machine. Nothing is sent anywhere.
+With the default offline models everything runs on your machine and nothing is sent anywhere.
+
+To use an online model, add these to `.env` (never commit that file):
+
+```
+ANTHROPIC_API_KEY=...
+RAG_ALLOW_HOSTED_ANSWER=1     # answer online
+RAG_ALLOW_HOSTED_JUDGE=1      # judge online
+```
 
 ## 1. Prepare one folder per project
 
@@ -77,9 +85,13 @@ Cancel with the Stop button at the top right if needed. A stopped build keeps wh
 ## 7. Ask (Ask page)
 
 1. Choose the dataset.
-2. Type a question. Press **Find evidence**. You see the passages and, for data questions, the SQL and its result table.
-3. Untick any evidence you distrust. Press **Generate answer**.
-4. Every claim carries a citation. Open it to see the file, page or slide, and section.
+2. Choose the **Answer model** and, if you want a second opinion, the **Judge model**. *Online* models send your question and the kept evidence to Anthropic. If a choice cannot be used, a warning says why and **Find evidence** stays disabled.
+3. Type a question. Press **Find evidence**. You see the passages and, for data questions, the SQL and its result table.
+4. Untick any evidence you distrust. For an online model, tick the approval box. Press **Generate answer**.
+5. Every claim carries a citation. Click it to open the file, page or slide, and section in a side panel. The full list is in the **Sources** box under the answer.
+6. With a judge, **Judge evaluation** appears under the answer: a verdict and one card each for accuracy, grounding and citation support.
+
+Changing a model clears the current evidence; press **Find evidence** again.
 
 Ask exact questions in exact terms ("How many P1 incidents were opened in 2025?"). Ask meaning questions in plain words ("What did we do when the connection pool ran out?"). Name an id or a period when you have one: the app uses it.
 
@@ -93,7 +105,7 @@ From a terminal: `python -m rag_core.suite_run <folder> <questions.json> [--no-a
 
 ## 9. Keep it healthy (More, then Datasets & models)
 
-- Choose answer and embedding models.
+- Choose the embedding model for new indexes. Answer and judge models are on **Ask**.
 - **Index maintenance**: pick a dataset to see which files are ready or need work, refresh changed files, rewrite indexes, clear or restore filter metadata.
 - **Delete a dataset** shows exactly what goes before it does.
 

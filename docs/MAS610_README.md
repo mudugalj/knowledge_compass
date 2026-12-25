@@ -135,8 +135,69 @@ serves other people.
 | D7 | **Data** | Synthetic records | A read-only database user, a test extract first, and masking rules for customer names (already masked in answers) |
 | D8 | **Retention and audit** | Runs kept indefinitely in `.rag/runs/` | Agree retention, and where logs go. The trace is the audit record of each answer |
 | D9 | **Secrets** | `.env` on the Mac | The organisation's secret store. Never ship `.env` |
-| D10 | **Code branches** | Not yet in git | Two branches: `mas610` (this assistant) and `general` (the workbench). Commit only after review |
+| D10 | **Code branches** | In the private repo `mudugalj/knowledge_compass`: `mas610` (this assistant) and `general` (the workbench) | Move to the organisation's git. Merge only after review |
 | D11 | **Updates** | Manual rebuild | A rebuild step when MAS publishes changes, followed by the question suites (section 7) before release |
+
+### 6.1 Files checklist
+
+What MAS610 testing needs, and whether a `git clone` of the `mas610` branch brings it.
+
+**Code (in git)**
+
+| What | Where |
+| --- | --- |
+| Chat page (React) | `web/src/chat/` (ChatPage, Message, useChat, Assessment), plus `web/src/components/` |
+| API server | `server/app.py`, `server/runs.py` |
+| Engine | `rag_core/` (all of it). The MAS610 parts: `knowledge/` (taxonomy, ontology, facts graph), `lineage/` (trace, reconcile), `agent/harness.py` (routing and tools), `retrieval/` |
+| One-off preparation | `prep/mas610.py`, `prep/mas610_docs.py`, `prep/mas610_lineage.py`, `prep/lineage.py` |
+
+Every code file is listed in [CODE_STRUCTURE.md](CODE_STRUCTURE.md).
+
+**Data (in git)**
+
+| What | Where |
+| --- | --- |
+| Source documents | `data/mas610/notices_announcements/`: MAS Notice 610, the Banking Act, and the FAQ and Guidelines as Markdown |
+| Prepared reference tables | `data/mas610/reference/`: taxonomy, template formulas, XSD enumerations, glossary |
+| Original raw files | `data/mas610_raw/`: XSD, Excel template mapping, the FAQ and Guidelines PDFs |
+| Knowledge layer | `data/mas610_kl/`: `ontology.yaml`, `metrics.yaml`, `facts.duckdb`, `synthetic/` |
+| Lineage sample | `data/mas610_lineage/`: `returns/B2_2_I.json`, source and reference CSVs, `cell_xml_map.csv` |
+| Test questions | `data/questions/mas610.json`, `mas610_fundamentals.json`, `mas610_personas.json`, `mas610_questions.md` |
+
+**Configuration (in git, except `.env`)**
+
+| What | Where |
+| --- | --- |
+| Models offered and their scope (run3 appears only in MAS610) | `models.json` |
+| Retrieval settings for MAS610 (BM25 off, acronym weighting, synonyms) | `retrieval_profiles.json` |
+| Lead agent and assistants | `data/agents/mas610.json`, `cell-explainer.json`, `lineage.json`, `spec.json` |
+| Secrets and settings | `.env`: an API key is only needed for hosted models; the `RAG_ALLOW_HOSTED_*` flags stay off for offline use |
+
+**Tests (in git)**
+
+- `tests/test_mas610_lineage.py`, `test_mas610_docs.py`, `test_mas610_glossary.py`, `test_knowledge.py`,
+  `test_lineage.py`, `test_prep_mas610.py`, `test_server.py`, `test_source_routes.py`.
+- The steps to follow in the chat are the acceptance script U1–U8 in section 7.5.
+
+**Not in git: copy or rebuild on the target machine**
+
+| What | Where | How to get it there |
+| --- | --- | --- |
+| Embedding and answer models (15 GB) | `.models/`: Qwen3-Embedding-0.6B, Qwen3-8B, Qwen3.5-4B | Copy |
+| Fine-tuned model (run3) | Outside the project: base `~/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit` and adapter `…/adapters/mas610-run3` | Copy both. If the folders change, update the paths in `models.json`. On Linux, merge the adapter into the base first (`mlx_lm fuse`, see [MAS610_FINETUNE_GUIDE.md](MAS610_FINETUNE_GUIDE.md)) |
+| Indexes, saved datasets and the workspace (about 190 MB) | `.rag/` | Don't copy it: index names include each file's full path. Rebuild in Streamlit with **Build all** on `data/mas610`, then create the MAS610 workspace |
+| Lineage sample as loaded into the app | `data/lineage/mas610-lineage-sample/` | `python -m prep.mas610_lineage`, then `python -m prep.lineage data/mas610_lineage/returns/B2_2_I.json --name mas610-lineage-sample --workspace MAS610` |
+| Secrets | `.env` | Create a new one on the target machine; never copy or commit it |
+
+**Quick check that everything is in place**
+
+```bash
+cd ~/Documents/knowledge_compass
+.venv/bin/python -m unittest discover tests      # expect all OK (365 on 25 Dec 2026)
+.venv/bin/python -m prep.mas610_lineage          # all 8 cells "ok"
+.venv/bin/python -m server --port 8010           # then open http://127.0.0.1:8010/api/workspaces: MAS610 shows "ready": true
+cd web && npx vite --port 5173                   # chat at http://127.0.0.1:5173
+```
 
 ## 7. How to test
 

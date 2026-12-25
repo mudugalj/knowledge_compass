@@ -74,9 +74,9 @@ Run3 had 2,542 training, 199 validation and 377 test examples, in ten families.
 | `learning_rate`, `lr_schedule` | 1e-5, cosine with 50 warm-up steps | Gentle, so the base model's language stays intact |
 | `iters`, `save_every`, `steps_per_eval` | 4000, 400, 400 | A checkpoint and a validation score every 400 steps |
 
-**Tuning note for the next run.** The schedule's decay length is 950 steps, so the learning rate reaches its floor
-around step 1,000 and stays there for the remaining 3,000 steps. Validation loss still improved (0.015 at step
-1,600, 0.007 at step 3,600). Next time, try decay steps close to `iters`, or fewer `iters`, and compare.
+**Steps and updates.** With `grad_accumulation_steps: 4`, 4,000 iterations are 1,000 optimiser updates. The cosine
+schedule counts updates: 50 warm-up plus 950 decay steps cover exactly those 1,000. If you change `iters` or the
+accumulation, change the decay steps to match.
 
 ## 4. Train
 
@@ -175,7 +175,7 @@ python -m mlx_lm fuse --model <models>/Qwen3-4B-4bit --adapter-path <adapters>/m
 
 - [ ] New adapter folder name (`mas610-run4`); paths updated in the three files.
 - [ ] `build_data` run; leakage and data-stats reports read.
-- [ ] Learning-rate decay matched to `iters`.
+- [ ] Warm-up plus decay steps equal `iters` ÷ `grad_accumulation_steps`.
 - [ ] Mac awake, cool and on power, or run on a dedicated machine.
 - [ ] Best-validation checkpoint adopted.
 - [ ] `app` evaluation against the current adapter and the base model.

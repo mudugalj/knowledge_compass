@@ -178,11 +178,56 @@ the answers are right.
 
 ## 6. Results: run2 vs run3
 
-RESULTS_EVAL
+Full tables: `finetune/reports/run3_eval.md`. Both adapters were decoded exactly as the app decodes them.
+
+**Held-out test split** (377 examples, including six reports never seen in training):
+
+| Measure | run2 | run3 |
+| --- | --- | --- |
+| Cites the right passage | 365/375 (97%) | **375/375 (100%)** |
+| States the key facts | 183/272 (67%) | **270/272 (99%)** |
+| Numbers copied exactly | 80/172 (47%) | **169/172 (98%)** |
+| No number or code outside the evidence | 362/377 (96%) | **377/377 (100%)** |
+| Refuses when it should | 9/21 (43%) | **17/21 (81%)** |
+| Refuses when it should not | 6/356 (2%) | **0/356 (0%)** |
+
+The largest gains are in the families run2 never saw: semantic meaning (0% → 100%), rules (0% → 100%), cell
+lookup (53% → 100%), metric (59% → 100%) and lineage (36% → 92%).
+
+**The app's own question files.** These use the same cached evidence for both models, scored by `rag_core.suite`:
+
+| File | Measure | run2 | run3 |
+| --- | --- | --- | --- |
+| Fundamentals (23) | answers correct | 20 | **22** |
+| Fundamentals | answers with ungrounded numbers or codes | 0 | 0 |
+| MAS610 (14 scored) | answers correct | 8 | **11** |
+| MAS610 | answers with ungrounded numbers or codes | 1 | 2 |
+| MAS610 | refuses the five should-refuse questions (55, 56, 58–60) | 3/5 | **5/5** |
+
+**What run3 still gets wrong:**
+
+- **fund-06** (expected 3), which run2 answered correctly.
+- **Two answers with a number or code not found in the evidence** on the full MAS610 file. The app's ungrounded
+  check flags these under the answer.
+- **4 of 21 should-refuse test examples** were answered instead of refused.
 
 ## 7. Should we adopt run3?
 
-RESULTS_DECISION
+**Yes, as the default answer model for the MAS610 chat, with Qwen3 8B kept as the SQL writer and as the
+alternative in the model list.**
+
+- **Better on every measure that matters in the app:** right passage, key facts, exact numbers, refusals, and the
+  app's own question files (22/23 and 11/14, against 20/23 and 8/14).
+- **What we know stays open:**
+  - one fundamentals regression (fund-06)
+  - two ungrounded values on the full file, which the app's check flags under the answer
+  - refusals at 81%, not 100%
+- **Before the organisation uses it:**
+  - run the chat acceptance script ([MAS610_README.md](MAS610_README.md) section 7.5)
+  - re-run this evaluation after any conversion for other hardware
+
+Registered as `disk:qwen3-4b-mas610-run3` in `models.json` (MAS610 workspaces only); run2 stays listed for
+comparison.
 
 ## 8. How to reproduce
 

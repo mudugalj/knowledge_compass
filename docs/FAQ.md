@@ -436,6 +436,7 @@ says why each file went and how to put it back. Nothing was deleted except cache
 
 | Document | About |
 | --- | --- |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Set up from scratch: source files, embeddings, workspaces, fine-tuning |
 | [MAS610_README.md](MAS610_README.md) | Run, deploy in the organisation and test the MAS610 assistant |
 | [MAS610_LEARNING_GUIDE.md](MAS610_LEARNING_GUIDE.md) | How it works, in twelve lessons with exercises |
 | [MAS610_WORK_LOG.md](MAS610_WORK_LOG.md) | What was built, the decisions and the results |

@@ -9,8 +9,8 @@ import {
   type Edge,
   type NodeTypes,
 } from "@xyflow/react";
-import { useEffect, useMemo } from "react";
-import { buildEdges, layout } from "../flowLayout";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { buildEdges, layout, NODE_H, NODE_W } from "../flowLayout";
 import { useTheme } from "../theme";
 import type { Span } from "../types";
 import { SpanNode, type SpanFlowNode } from "./SpanNode";
@@ -23,9 +23,15 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-function Graph({ spans, selected, onSelect }: Props) {
+// Below this zoom the step names are too small to read. A run that does not fit at a readable zoom is shown at
+// READABLE and scrolled instead: following the running step while it runs, from the top once it has finished.
+const READABLE = 0.72;
+const MAX_ZOOM = 1.1;
+const PAD = 16;
+
+function Graph({ spans, selected, onSelect, size }: Props & { size: { width: number; height: number } }) {
   const { theme } = useTheme();
-  const { fitView } = useReactFlow();
+  const { setViewport } = useReactFlow();
   const edges = useMemo(() => buildEdges(spans), [spans]);
   const positions = useMemo(() => layout(spans, edges), [spans, edges]);
 
@@ -50,12 +56,30 @@ function Graph({ spans, selected, onSelect }: Props) {
     };
   });
 
-  // Keep the whole run in view as nodes appear.
-  const count = spans.length;
+  // Keep the run readable as nodes appear: fit it when it fits, otherwise scroll at a readable zoom.
+  // Re-position only when a step appears or the running step changes, so a person's own panning is kept.
+  const running = spans.find((sp) => sp.status === "running")?.id ?? null;
+  const moment = `${spans.length}|${running ?? ""}`;
   useEffect(() => {
-    const t = window.setTimeout(() => void fitView({ padding: 0.12, duration: 250, maxZoom: 1.1 }), 30);
+    if (!size.width || !size.height || !positions.size) return;
+    const xs = [...positions.values()];
+    const minX = Math.min(...xs.map((p) => p.x)), maxX = Math.max(...xs.map((p) => p.x)) + NODE_W;
+    const minY = Math.min(...xs.map((p) => p.y)), maxY = Math.max(...xs.map((p) => p.y)) + NODE_H;
+    const w = maxX - minX, h = maxY - minY;
+    const fit = Math.min(MAX_ZOOM, (size.width - 2 * PAD) / w, (size.height - 2 * PAD) / h);
+    const zoom = Math.max(fit, READABLE);
+    const x = (size.width - w * zoom) / 2 - minX * zoom;
+    let y = (size.height - h * zoom) / 2 - minY * zoom;
+    if (h * zoom > size.height - 2 * PAD) {
+      const focus = running ? positions.get(running) : null;
+      y = focus  // keep the running step in the lower part of the view; else start at the top
+        ? Math.min(PAD - minY * zoom, size.height - PAD - (focus.y + NODE_H) * zoom - size.height * 0.15)
+        : PAD - minY * zoom;
+    }
+    const t = window.setTimeout(() => void setViewport({ x, y, zoom }, { duration: 250 }), 30);
     return () => window.clearTimeout(t);
-  }, [count, fitView]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- positions belong to this moment
+  }, [moment, size.width, size.height, setViewport]);
 
   return (
     <ReactFlow
@@ -67,9 +91,9 @@ function Graph({ spans, selected, onSelect }: Props) {
       nodesDraggable={false}
       nodesConnectable={false}
       elementsSelectable={false}
-      fitView
       minZoom={0.2}
       maxZoom={1.6}
+      panOnScroll
       proOptions={{ hideAttribution: true }}
     >
       <Background gap={20} size={1} />
@@ -82,10 +106,24 @@ export function FlowView(props: Props) {
   if (!props.spans.length) {
     return <div className="pane-empty">Steps appear here as the question runs.</div>;
   }
+  return <SizedFlow {...props} />;
+}
+
+function SizedFlow(props: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="flow-canvas">
+    <div className="flow-canvas" ref={ref}>
       <ReactFlowProvider>
-        <Graph {...props} />
+        <Graph {...props} size={size} />
       </ReactFlowProvider>
     </div>
   );

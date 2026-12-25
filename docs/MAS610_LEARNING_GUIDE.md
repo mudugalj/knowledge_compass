@@ -215,9 +215,17 @@ Two disciplines matter most:
 
 - **Keep the test questions out.** A leakage filter removes near-duplicates of evaluation questions, their cells
   and their facts, and holds out whole reports.
-- **Watch for overfitting.** In run3, validation loss stopped improving around iteration 1,600 (0.015–0.023) while
-  training loss kept falling towards 0.002. The model was starting to memorise, so we keep the checkpoint with the
-  best validation loss, not the last one.
+- **Watch for overfitting.** In run3, validation loss fell from 3.0 to 0.015 by iteration 1,600, then stayed
+  between 0.007 and 0.023 while training loss fell towards 0.002. Validation never rose, so the model did not
+  memorise. Even so, we keep the checkpoint with the best validation loss (iteration 3,600), not simply the last.
+
+Result inside the app, on the same evidence for both models:
+
+| | run2 | run3 |
+| --- | --- | --- |
+| Fundamentals correct | 20/23 | 22/23 |
+| MAS610 scored answers correct | 8/14 | 11/14 |
+| Numbers copied exactly (held-out) | 47% | 98% |
 
 **Lesson learned:** judge an adapter by how it does **inside the app**, not by its own test split. Details:
 [MAS610_FINETUNE_RUN3.md](MAS610_FINETUNE_RUN3.md).

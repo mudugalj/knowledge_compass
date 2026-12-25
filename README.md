@@ -6,6 +6,8 @@ A local, private RAG workbench for learning how retrieval-augmented generation r
 
 ## Quick start
 
+**New here?** Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md): where to keep source files, creating embeddings, workspaces, and fine-tuning step by step. The Streamlit workbench below serves every workspace; the React chat serves MAS610 only.
+
 ```bash
 source ../.venv-rag/bin/activate          # or: python -m pip install -r requirements/local.txt
 python run_local.py                        # opens http://127.0.0.1:8501

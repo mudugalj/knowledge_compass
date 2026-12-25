@@ -29,7 +29,7 @@ NAME = re.compile(r"[\w.-]{1,120}")
 
 # Markdown documents the web app's Design page may show. Only these are ever read: names map to fixed paths.
 # Files that do not exist yet (written by other work streams) are simply not listed until they appear.
-DESIGN_DOCS = ("docs/FAQ.md", "docs/MAS610_README.md", "docs/MAS610_LEARNING_GUIDE.md", "docs/MAS610_WORK_LOG.md",
+DESIGN_DOCS = ("docs/GETTING_STARTED.md", "docs/FAQ.md", "docs/MAS610_README.md", "docs/MAS610_LEARNING_GUIDE.md", "docs/MAS610_WORK_LOG.md",
                "docs/MAS610_FINETUNE_GUIDE.md",
                "docs/MAS610_CELL_AGENT.md", "docs/MAS610_SEMANTIC_CONTEXT.md", "plan.md", "spec.md",
                "docs/MAS610_KNOWLEDGE_LAYER.md", "docs/MAS610_LINEAGE_SAMPLES.md", "docs/RARITY_WEIGHTING.md", "docs/MAS610_FINETUNE_RUN3.md",

@@ -235,8 +235,7 @@ Adopt a new adapter only if it beats the current one on the app evaluation, not 
 - **D4_I:** 9 pairs of cells share an XML element and dimensions. How the organisation separates them in the XML
   is still to be confirmed.
 - **Waiting on the reporting team:** sign-off of rules R1–R6, and validation rules for B2_2_I, which are missing.
-- **Fine-tune run3:** training on 25 Dec; its comparison with run2 is in
-  [MAS610_FINETUNE_RUN3.md](MAS610_FINETUNE_RUN3.md) once the evaluation completes.
+- **Fine-tune run3:** adopted as the chat's default (22/23 fundamentals, 11/14 scored answers, against run2's 20/23 and 8/14). Still open: one fundamentals regression (fund-06), and refusals at 81% on held-out examples. See [MAS610_FINETUNE_RUN3.md](MAS610_FINETUNE_RUN3.md).
 
 ## 9. Document map
 

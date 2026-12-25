@@ -33,7 +33,7 @@ Section 9 lists what is open.
 | --- | --- | --- |
 | Right source in top 5 (33 scored MAS610 questions) | 30 | **33** |
 | Fundamentals, Qwen3 8B (23 questions) | 21 | **23** |
-| Fundamentals, fine-tuned 4B run2 | looped; 16 after decoding fix | **22** |
+| Fundamentals, fine-tuned 4B | run2 looped; 16 after decoding fix | **22** (run3) |
 | Pilot question to answer, before judging | about 37 s | **21.5 s** |
 | Automated tests | 65 at the first review | **365** |
 
@@ -130,7 +130,7 @@ The work was split across agents, with a manager reporting every 5 minutes on a 
 | C | Knowledge layer | Done; 32 tests, facts database built |
 | D | Retrieval experiments | Done; first ablation report |
 | E | Cleanup and modularity | Done. Unused code was moved to `or/_removed_2026-12-25/` with manifests, not deleted; [MODULARITY_REVIEW.md](MODULARITY_REVIEW.md) |
-| F | Fine-tune run3 on the knowledge layer | Training on 25 Dec; report in [MAS610_FINETUNE_RUN3.md](MAS610_FINETUNE_RUN3.md) |
+| F | Fine-tune run3 on the knowledge layer | Done. Best checkpoint at step 3,600. In-app: fundamentals 22/23 (run2 20/23), scored answers 11/14 (run2 8/14); [MAS610_FINETUNE_RUN3.md](MAS610_FINETUNE_RUN3.md) |
 
 **Rules:**
 
@@ -235,7 +235,8 @@ Asked for in turn, and built:
 
 **Next technical steps**
 
-1. Compare fine-tune run3 with run2 in the app. Adopt run3 only if it is better there.
+1. Run3 is registered and is the chat's default. Test it with the acceptance script, and fix fund-06 and the two
+   ungrounded values in the next run.
 2. Treat "submit" and "furnish" as the same for deadline questions, then re-run the question suites.
 3. Speed. Options, not yet chosen:
    - merge the two judge calls, or use a smaller judge

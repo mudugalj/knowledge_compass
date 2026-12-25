@@ -1516,10 +1516,16 @@ main {
 .doc tr:last-child td {
   border-bottom: none;
 }
+.mermaid-figure {
+  margin: 1.2em 0;
+}
+.mermaid-figure figcaption {
+  margin-top: 4px;
+  text-align: right;
+}
 .mermaid {
   display: flex;
   justify-content: center;
-  margin: 1.2em 0;
   padding: 16px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -1529,17 +1535,51 @@ main {
 .mermaid svg {
   max-width: 100%;
   height: auto;
+  flex: none;
+}
+.mermaid.is-wide {
+  justify-content: flex-start;
 }
 .mermaid:not(.pane-empty) {
   cursor: zoom-in;
 }
-.mermaid.is-zoomed {
+.mermaid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vh 2vw;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(2px);
   cursor: zoom-out;
-  justify-content: flex-start;
 }
-.mermaid.is-zoomed svg {
-  max-width: none;
-  min-width: 140%;
+.mermaid-lightbox-body {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.mermaid-lightbox-body svg {
+  /* a fixed box: the drawing scales into it and keeps its proportions (viewBox, preserveAspectRatio meet) */
+  width: calc(96vw - 40px) !important;
+  height: calc(90vh - 40px) !important;
+  max-width: none !important;
+}
+.mermaid-lightbox-hint {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 /* ---- narrow screens -------------------------------------------------------------------------------- */

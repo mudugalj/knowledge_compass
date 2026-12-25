@@ -172,7 +172,7 @@ A question file lists the expected sources and facts, so a run says **Sources fo
 ## Folder structure
 
 The project lives in `~/Documents/knowledge_compass` (moved from `~/Documents/Codex/2026-12-21/or/work` on
-25 Dec 2026).
+25 Dec 2026). Every code file, down to the file, is listed in [docs/CODE_STRUCTURE.md](docs/CODE_STRUCTURE.md).
 
 ```
 knowledge_compass/

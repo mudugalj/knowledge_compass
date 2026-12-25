@@ -16,6 +16,10 @@ MAX_CELLS = 4          # cells answered in one question
 MAX_RELATED = 30       # input and dependent cells listed for each
 MAX_VALUE = 300
 LABELS = ("label", "row_label")
+FIELDS = {"report_name": "Report name", "section": "Section", "row_label": "Row label", "column_header": "Column header",
+          "label": "Label", "xml_element": "XML element", "xml_path": "XML path", "in_xsd": "Defined in XSD",
+          "data_type": "Data type", "dimensions": "Dimensions (codes)", "dimensions_readable": "Dimensions",
+          "rule_ids": "Validation rules", "glossary_terms": "Glossary terms", "formula": "Formula"}
 
 
 def formula_refs(formula: str) -> list[tuple[str, int, int]]:
@@ -109,9 +113,10 @@ def cell_evidence(question: str, sources) -> list[dict]:
                         formulas[address] = str(row[low["formula"]])
                 for row in rows_for(db, table, low, report, cell):
                     used.append(name)
-                    detail = "; ".join(f"{k}: {_show(v)}" for k, v in row.items()
-                                       if v not in (None, "") and k.lower() not in ("report", "cell"))
-                    found.append(f"- From {name}: {detail}")
+                    # One field per line, with a plain name: a small model misses a field buried in a long line.
+                    found.append(f"- From {name}:")
+                    found += [f"  - {FIELDS.get(k.lower(), k)}: {_show(v)}" for k, v in row.items()
+                              if v not in (None, "") and k.lower() not in ("report", "cell")]
             if not found:
                 lines.append(f"Cell {cell} of report {report} was not found in any table.")
                 continue

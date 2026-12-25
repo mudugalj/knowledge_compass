@@ -1,0 +1,51 @@
+# mlx_lm LoRA config for mas610-run3 on Qwen3-4B-4bit.
+#   python -m mlx_lm lora -c finetune/configs/run3.yaml        (or: bash finetune/train.sh)
+# Starts from docs/MAS610_RELIABILITY_GUIDE.md section 7.3. Each setting says why; differences from 7.3 are marked.
+
+model: /Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit
+# 7.3: start from the base model, not mas610-expanded-v1 / run2: those carry the one-line template habit.
+train: true
+test: false
+data: /Users/jayaprakash/Documents/Codex/2026-12-21/or/work/finetune/data/run3   # train/valid/test.jsonl (chat format)
+adapter_path: /Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/adapters/mas610-run3
+fine_tune_type: lora
+
+# 7.3: 16 layers. Reading six mixed passages and a SQL table needs more than the last 8 layers.
+num_layers: 16
+# 7.3: rank 16 / scale 20 / dropout 0.05: more capacity for a broader task, a little dropout against memorising.
+lora_parameters: {rank: 16, dropout: 0.05, scale: 20.0}
+
+# 7.3: 4,096 tokens. Our longest training example is 3,554 tokens (median 1,072), so nothing is cut off.
+max_seq_length: 4096
+# 7.3: on. Masks the system + user turns, so the loss is on the answer only (learn behaviour, not evidence).
+# The Qwen3 chat template renders the answer as "<think>\n\n</think>\n\n<answer>", the same empty thinking block that
+# generate_mlx puts in the prompt with enable_thinking=False, so training and inference see the same tokens.
+mask_prompt: true
+# 7.3: fits 4,096-token sequences in memory.
+grad_checkpoint: true
+
+# 7.3: batch 1 with 4 accumulation steps (effective batch 4).
+batch_size: 1
+grad_accumulation_steps: 4
+# DIFFERS from 7.3 (2 epochs): 4,000 iterations = 1.57 epochs of the 2,542 training examples (1,000 optimizer
+# updates). Measured speed is ~1.25 s per iteration on this M5 Pro, so 2 full epochs would take ~1.8 h; the data is
+# behavioural and repetitive by design (copy, cite, refuse), and checkpoints every 400 iterations let us keep the
+# lowest-validation-loss one if the curve turns up before the end.
+iters: 4000
+optimizer: adam
+learning_rate: 1.0e-5
+# 7.3: 1e-5 cosine decay with 50 warm-up steps. The schedule counts optimizer updates (iters / 4 = 1,000):
+# 50 warm-up updates, then cosine over the remaining 950 down to 1e-7.
+lr_schedule:
+  name: cosine_decay
+  warmup: 50
+  warmup_init: 1.0e-7
+  arguments: [1.0e-5, 950, 1.0e-7]
+
+# 7.3: steps_per_eval 100 / save_every 200 were for ~1,000-step runs. Here: evaluate and save every 400 iterations
+# (10 points on the curve); 100 validation examples per evaluation keeps each check to about half a minute.
+steps_per_report: 50
+steps_per_eval: 400
+save_every: 400
+val_batches: 100
+seed: 610

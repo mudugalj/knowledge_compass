@@ -29,10 +29,12 @@ python -m rag_core.suite_run data/mas610 data/questions/mas610.json --no-answer 
 
 | Read this | For |
 | --- | --- |
+| [docs/MAS610_README.md](docs/MAS610_README.md) | **The MAS610 assistant** (React chat): run, deploy in the organisation, test. With [learning guide](docs/MAS610_LEARNING_GUIDE.md) and [work log](docs/MAS610_WORK_LOG.md) |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Step-by-step use, and what to do when something looks wrong |
 | [docs/SPECIFICATION.md](docs/SPECIFICATION.md) | What the system is, its input contract, behaviour and limits |
 | [docs/RAG_PROJECT_TRACKER.xlsx](docs/RAG_PROJECT_TRACKER.xlsx) | What was built, in what order, what is done and what is next |
 | [docs/RAG_LEARNING_LOG.md](docs/RAG_LEARNING_LOG.md) | The experiments behind every default |
+| [docs/MAS610_RELIABILITY_GUIDE.md](docs/MAS610_RELIABILITY_GUIDE.md) | Exact answers for taxonomy, specifications, data points and logic; chunking per document; fine-tuning advice; step-by-step guide |
 
 ## The one rule
 

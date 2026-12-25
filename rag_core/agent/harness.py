@@ -17,6 +17,7 @@ from ..bigdata.source import BigSource
 from ..bigdata.store import connect
 from ..connectors.capabilities import is_document
 from ..lineage.trace import named_cell
+from .. import tracing
 from ..evidence import budget, pin
 from ..tables.storage import checksum
 
@@ -26,12 +27,23 @@ TOOLS = {
     "query_data": "Count, list, group or filter rows in the data tables. Input: one question in plain words.",
     "impact": "Everything that uses a code, dimension, element or field name. Input: that exact identifier only.",
     "search_documents": "Rules, definitions, deadlines and guidance written in the documents. Input: the question.",
-    "trace_lineage": "Trace a report cell through its SQL levels down to the staging mart and explain the logic.",
+    "trace_lineage": "Trace a report cell through its SQL levels down to the source tables (L4 report … L0 source) and explain the logic.",
     "write_spec": "Write a Markdown specification for a business term from the documents, tables and lineage.",
 }
+# The MAS610 knowledge layer (docs/MAS610_KNOWLEDGE_LAYER.md): taxonomy, ontology, metric registry, facts graph.
+KNOWLEDGE = ("find_cell", "get_definition", "get_cell_value", "get_lineage")
+KNOWLEDGE_DATA = Path(__file__).resolve().parents[2] / "data" / "mas610_kl"
+try:
+    from ..knowledge.tools import DESCRIPTIONS as _KNOWLEDGE_DESCRIPTIONS
+    TOOLS.update({name: _KNOWLEDGE_DESCRIPTIONS[name] for name in KNOWLEDGE})
+except Exception:  # the knowledge layer is optional: without it these tools are simply not offered
+    KNOWLEDGE = ()
 ROUTED = {"trace_lineage", "write_spec"}  # chosen by the router, never by the model's plan
 ROLES = ("primary", "assistant")
 MAX_STEPS = 4
+# Once the knowledge layer has returned a cell's value, these only repeat it more slowly (10–30 s of SQL writing
+# that came back with 0 or 1 rows in testing), so the lead agent skips them.
+REDUNDANT_AFTER_VALUE = {"query_data", "cell_logic", "impact"}
 EVIDENCE_LIMIT = 10
 IDENTIFIER = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b")
 
@@ -114,7 +126,9 @@ def relevant_tools(rows) -> list[str]:
     documents = any(is_document(r) for r in rows)
     has = {"cell_logic": bool(list(_cell_tables([s for s in big if not s.private]))),
            "query_data": open_tables, "impact": open_tables, "search_documents": documents,
-           "trace_lineage": {"lineage_cells", "lineage_sql"} <= names, "write_spec": documents}
+           "trace_lineage": {"lineage_cells", "lineage_sql"} <= names, "write_spec": documents,
+           # The knowledge layer explains MAS610 cells: offered only where the taxonomy table is loaded.
+           **{name: KNOWLEDGE_DATA.is_dir() and "taxonomy" in names for name in KNOWLEDGE}}
     return [tool for tool in TOOLS if has.get(tool)]
 
 
@@ -164,10 +178,12 @@ def plan(question: str, agent: Agent, complete) -> list[tuple[str, str]]:
         steps.append(("cell_logic", question))
     tools = [name for name in agent.tools if name not in ROUTED]
     menu = "\n".join(f"- {name}: {TOOLS[name]}" for name in tools)
-    reply = complete(
+    with tracing.span("agent.plan", "model", agent=agent.name, tools=list(agent.tools)) as planning:
+        reply = complete(
         f"You are {agent.name}. {agent.description}\nTools:\n{menu}\n\nRouting rules:\n{agent.instructions}\n\n"
         f"Question: {question}\n\nWrite the tool calls needed, at most {MAX_STEPS}, one per line as "
         "tool_name: input\nWrite nothing else.")
+        planning.set(reply=reply)
     for line in reply.splitlines():
         match = re.match(r"^[\s\-*\d.)]*\**(\w+)\**\s*:\s*(.+?)\s*$", line)
         if match and match[1] in agent.tools:
@@ -180,8 +196,8 @@ def plan(question: str, agent: Agent, complete) -> list[tuple[str, str]]:
         steps.insert(0, ("query_data", question))
     if not steps:  # an unreadable plan must not leave the question unanswered
         steps = [(name, question) for name in ("search_documents", "query_data") if name in agent.tools]
-    steps = [s for s in steps if s[0] not in ROUTED]
-    return steps[:MAX_STEPS]
+    steps = [s for s in steps if s[0] not in ROUTED][:MAX_STEPS]
+    return steps
 
 
 def impact_evidence(term: str, collection) -> list[dict]:
@@ -241,14 +257,19 @@ def run(question: str, agent: Agent | None, collection, assistants=(), ask_prima
         "search_documents": lambda text: [r for r in collection.documents(text, limit + 4)
                                           if not r["source_file"].endswith("glossary.md")][:limit],
     }
+    if KNOWLEDGE:
+        from ..knowledge.tools import run_tool
+        tools.update({name: (lambda text, tool=name: run_tool(tool, text)) for name in KNOWLEDGE})
     evidence, steps = [], []
 
     def step(name, text, who):
         started, error, rows = perf_counter(), "", []
-        try:
-            rows = tools[name](text)
-        except Exception as exc:
-            error = f"{type(exc).__name__}: {str(exc).splitlines()[0] if str(exc) else ''}"[:200]
+        with tracing.span(f"agent.tool.{name}", "tool", agent=who, input=text) as span:
+            try:
+                rows = tools[name](text)
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc).splitlines()[0] if str(exc) else ''}"[:200]
+            span.set(found=len(rows), failed=error, sources=list(dict.fromkeys(r["source_file"] for r in rows)))
         evidence.extend(rows)
         steps.append({"agent": who, "tool": name, "input": text, "found": len(rows), "seconds": round(perf_counter() - started, 1),
                       "sources": list(dict.fromkeys(r["source_file"] for r in rows)), "error": error})
@@ -259,8 +280,15 @@ def run(question: str, agent: Agent | None, collection, assistants=(), ask_prima
                 step(name, question, helper.name)
     if agent and ask_primary:
         done = {(s["tool"], s["input"]) for s in steps}
-        for name, text in plan(question, agent, complete):
-            if (name, text) not in done:
+        valued = any(s["tool"] == "get_cell_value" and s["found"] and not s["error"] for s in steps)
+        planned = [(n, t) for n, t in plan(question, agent, complete) if (n, t) not in done]
+        skipped = [n for n, _ in planned if valued and n in REDUNDANT_AFTER_VALUE]
+        if skipped:
+            with tracing.span("agent.skip", "check", agent=agent.name, tools=skipped,
+                              reason="The knowledge layer already gave the cell's value."):
+                pass
+        for name, text in planned:
+            if name not in skipped:
                 step(name, text, agent.name)
         if not evidence and "search_documents" in agent.tools:
             step("search_documents", question, agent.name)

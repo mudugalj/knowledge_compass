@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 
 import duckdb
 
+from .. import tracing
+
 MAX_ROWS = 50
 CUT_OFF = f"(first {MAX_ROWS} rows shown; the result is cut off, so lists and counts from it are incomplete)"
 CAP = re.compile(r"\s+limit\s+(\d+)\s*$", re.I)
@@ -145,15 +147,21 @@ def ask(question: str, db: duckdb.DuckDBPyConnection, tables: list[str], complet
     """Generate, validate and run. One retry that shows the model its error."""
     schema = describe(db, tables)
     sql, error = "", ""
-    for _ in range(2):
-        reply = complete(prompt(question, schema, glossary, error, sql))
+    for attempt in range(2):
+        with tracing.span("sql.write", "model", attempt=attempt + 1, tables=tables, retry_error=error) as step:
+            reply = complete(prompt(question, schema, glossary, error, sql))
+            step.set(reply=reply)
         if reply.strip().strip("`.").upper() == "NONE":
             return SqlResult("")  # the tables do not hold this; let the documents answer
         sql = extract_sql(reply)
         if sql and not re.search(r"\bfrom\b", re.sub(r"'[^']*'", "''", sql), re.I):
             return SqlResult("")  # a query that reads no table can only repeat what the model typed
-        try:
-            return run(db, sql)
-        except (ValueError, duckdb.Error) as exc:
-            error = str(exc).splitlines()[0]
+        with tracing.span("sql.run", "store", sql=sql) as step:
+            try:
+                result = run(db, sql)
+                step.set(rows=len(result.rows), truncated=result.truncated, columns=result.columns)
+                return result
+            except (ValueError, duckdb.Error) as exc:
+                error = str(exc).splitlines()[0]
+                step.set(failed=error, skipped=True)
     return SqlResult(sql, error=error)

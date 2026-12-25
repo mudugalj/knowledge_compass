@@ -3,7 +3,8 @@
 import base64
 import os
 
-from ..catalog import authorize, audit_model
+from .. import tracing
+from ..catalog import authorize, audit_model, price
 from .prompt import prompt, SYSTEM
 
 
@@ -27,6 +28,12 @@ def complete(key, role, system, text, images=(), api_key=None):
             messages=[{"role": "user", "content": content}])
     except Exception as exc:
         raise RuntimeError(f"Online {role} request failed ({type(exc).__name__}). Check connectivity and model access.") from exc
+    usage = getattr(response, "usage", None)
+    if usage is not None:
+        rates, used_in, used_out = price(key), usage.input_tokens, usage.output_tokens
+        cost = (used_in * rates["input"] + used_out * rates["output"]) / 1e6 if rates else None
+        tracing.note(tokens_in=used_in, tokens_out=used_out, output_cap=1200, model_id=audit_model(key),
+                     **({"cost_usd": round(cost, 6)} if cost is not None else {"cost_usd_note": "no price in models.json"}))
     answer = "\n".join(block.text for block in response.content if block.type == "text").strip()
     if not answer or getattr(response, "stop_reason", None) == "max_tokens":
         raise ValueError(f"Incomplete online {role} response.")

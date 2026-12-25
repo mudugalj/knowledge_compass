@@ -4,7 +4,7 @@
   "targets": [
     "MAS610"
   ],
-  "description": "Traces a report cell through its SQL levels down to the staging mart and explains the logic.",
+  "description": "Traces a report cell through its SQL levels (L4 report, L3 aggregation, L2 mapping, L1 staging, L0 source) and explains the logic.",
   "tools": [
     "trace_lineage"
   ],

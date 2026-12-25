@@ -59,7 +59,7 @@ Use ONLY this table for questions about which reports or annexes exist, filing f
 - How often each kind of bank files it: `foreign_banks` (banks incorporated outside Singapore), and for
   Singapore-incorporated banks `sg_consolidated`, `sg_standalone`, `sg_operations`, `sg_overseas_subsidiaries`,
   `sg_overseas_branches`. Values: Monthly, Quarterly, Half-yearly, Annual, or '—' for not required.
-- `data_points`, `xml_elements`, `validation_rules`: size of the form.
+- `data_points`, `xml_elements`, `validation_rules`: size of the form, as COUNTS only. To LIST which validation rules apply to a report, read the rule ids from `taxonomy.rule_ids` (example below).
 - Each row is one FORM to file. One report code can have several forms (for example D2_I has one per currency in
   `scope`), some monthly and some quarterly. For workload count forms with `COUNT(*)`; for "how many report codes"
   use `COUNT(DISTINCT report)`.
@@ -77,6 +77,8 @@ One row per allowed value of an XSD type.
 - `type`: the type name. `value`: the allowed code. `label` and `documentation`: its meaning, where given.
 
 ## Business terms
+- A report FAMILY such as "B2 reports", "all B1 reports" or "the D3 reports" means every report code that starts with that prefix, so B2 covers B2_1, B2_2_I, B2_2_II and so on. Match it with `report LIKE 'B2%'`, never `report = 'B2'`.
+- "Cells" of a report are its rows in `taxonomy` (count them with COUNT(*)). "Data points" come from `report_overview.data_points`. Calculated cells and their logic are in `template_formulas`.
 - "Loans and Advances" is written `LoansAdvances` or `Loans And Advances` inside `dimensions`. Match it with
   `regexp_matches(dimensions, '(?i)loans ?(and )?advances')`. Never search for "Loans" or "Advances" on their own.
 - `dimensions` holds `key=value` pairs separated by `;`. The dimension is the part before `=`.
@@ -125,6 +127,20 @@ Impact of changing a dimension (which reports, cells and XML elements use it):
 ```sql
 SELECT report, COUNT(*) AS cells, COUNT(DISTINCT xml_element) AS xml_elements
 FROM taxonomy WHERE regexp_matches(dimensions, 'Bk_Residency=') GROUP BY report ORDER BY report
+```
+
+Dimensions used by the cells of ONE report (no other filter unless the question names a business term):
+```sql
+SELECT trim(split_part(d, '=', 1)) AS dimension, COUNT(*) AS cells
+FROM (SELECT unnest(string_split(dimensions, ';')) AS d FROM taxonomy WHERE report = 'B2_1') AS t
+WHERE trim(d) <> '' GROUP BY 1 ORDER BY cells DESC
+```
+
+Validation rules that apply to a report: LIST the rule ids from `taxonomy.rule_ids` (comma separated).
+`report_overview.validation_rules` is only their count.
+```sql
+SELECT string_agg(DISTINCT trim(r), ', ' ORDER BY trim(r)) AS rule_ids, COUNT(DISTINCT trim(r)) AS rules
+FROM (SELECT unnest(string_split(rule_ids, ',')) AS r FROM taxonomy WHERE report = 'B1') AS t WHERE trim(r) <> ''
 ```
 
 Impact of changing a cell (which calculated cells use it, directly or inside a SUM range):

@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import json
+from contextvars import ContextVar
 from pathlib import Path
 
-from rag_chunking import context_text
+from rag_chunking import context_text, embedding_text
 from rag_core import RAGConfig, RAGPipeline
 from rag_core.generation import get_generator
 from rag_core.policy import permitted
 from rag_core.evidence import budget, check_revision, respond
 from rag_core.csv_evidence import table_evidence
 from rag_core.retrieval.filters import Filters, choices, select
+from rag_core.retrieval import settings as retrieval_settings
+from rag_core.retrieval.queries import expand
+from rag_core.retrieval import ScoringContext, scoring_context
+from rag_core.retrieval.corpus import synonym_groups
+from contextlib import contextmanager
+from rag_core import tracing
 
 from rag_core.bigdata.cells import cell_evidence
 from rag_core.bigdata.source import MAX_DATASETS_QUERIED, MAX_JOINED_TABLES, BigSource
@@ -93,12 +100,18 @@ def diversify(ranked: list[dict], k: int) -> list[dict]:
     return chosen + skipped[:k - len(chosen)]
 
 
+# retrieve() records the retrieval settings once; documents() called inside it does not repeat them.
+_SETTINGS_SHOWN: ContextVar[bool] = ContextVar("rag_settings_shown", default=False)
+
 class RAGCollection:
     """Compose per-source cached indexes behind one retrieval/answer interface."""
 
     def __init__(self, sources: list[dict], chunking_strategy: str,
                  embedding_model: str, answer_model: str, top_k: int | None = None,
-                 rag_version: int = 20, cache_dir: Path | None = None, vector_backend="memory", think=None):
+                 rag_version: int = 20, cache_dir: Path | None = None, vector_backend="memory", think=None,
+                 scope: str = ""):
+        self.scope = scope  # workspace or dataset name: picks its profile in retrieval_profiles.json
+        self._scoring_cache = (None, None)
         self.sources = sources
         self.generator = get_generator("auto", answer_model, think)
         self.tables = expand_tables([s for s in sources if is_table(s)])
@@ -168,22 +181,89 @@ class RAGCollection:
         if not self.sources or not all(ok for _, ok in self.cache_status()):
             raise ValueError("Review missing or changed sources before asking a question.")
 
+    def scope_names(self) -> list[str]:
+        return [self.scope, *dict.fromkeys(s.get("dataset", "") for s in self.sources if s.get("dataset"))]
+
+    def scoring(self) -> ScoringContext | None:
+        """Word statistics over every passage of the collection, built once per index snapshot."""
+        try:
+            key = tuple(p.snapshot for _, p in self.pipelines)
+            if self._scoring_cache[0] != key:
+                texts = [embedding_text(r) for _, p in self.pipelines for r in p.records]
+                self._scoring_cache = (key, ScoringContext(texts, synonym_groups(*self.scope_names())))
+            return self._scoring_cache[1]
+        except Exception:  # statistics are an improvement, never a requirement
+            return None
+
+    @contextmanager
+    def retrieval_scope(self):
+        """Use the caller's retrieval settings, or else this dataset's profile; and the dataset-wide statistics."""
+        chosen = retrieval_settings.explicit() or retrieval_settings.for_scope(*self.scope_names())
+        with retrieval_settings.using(chosen), scoring_context(self.scoring()):
+            yield chosen
+
     def documents(self, question: str, limit=None, filters: Filters | None = None) -> list[dict]:
-        """Ranked passages from documents and code files only."""
+        # Agents call this directly: record the settings here too, unless retrieve() already did.
+        announce = not _SETTINGS_SHOWN.get()
+        came_from = "chosen for this run" if retrieval_settings.explicit() else "dataset profile"
+        with self.retrieval_scope() as chosen:
+            if announce:
+                with tracing.span("retrieval.settings", "check", applied=chosen.label(), source=came_from):
+                    pass
+            return self._documents(question, limit, filters)
+
+    def _documents(self, question: str, limit=None, filters: Filters | None = None) -> list[dict]:
+        """Ranked passages from documents and code files only.
+
+        With query rewrite or decomposition on (retrieval settings), each query is searched and a passage keeps its
+        best score over all of them; diversity is applied once, at the end."""
+        config = retrieval_settings.current()
+        k = limit or self.top_k
+        queries = expand(question, config, getattr(self.generator, "complete", None)) if config.uses_model or \
+            config.decompose != "off" else [question]
+        if len(queries) == 1:
+            candidates = self._candidates(question, k, filters)
+        else:
+            best: dict = {}
+            for number, query in enumerate(queries):
+                with tracing.span("query.search", "stage", query=query, number=number + 1) as step:
+                    found = self._candidates(query, k, filters)
+                    step.set(found=len(found))
+                for row in found:
+                    key = (row["location"], row.get("chunk_id"))
+                    if key not in best or row["score"] > best[key]["score"]:
+                        best[key] = dict(row, matched_query=query)
+            candidates = sorted(best.values(), key=lambda item: item["score"], reverse=True)
+        if not config.diversify:
+            return candidates[:k]
+        with tracing.span("diversify", "stage", candidates=len(candidates), limit=k) as step:
+            chosen = diversify(candidates, k)
+            step.set(kept=len(chosen), files=sorted({r["source_file"] for r in chosen}))
+        return chosen
+
+    def _candidates(self, question: str, k: int, filters: Filters | None) -> list[dict]:
+        """Every source's best passages for one query, merged and sorted by score."""
         filters = filters or Filters()
         self.eligible_count = 0
         embed = self.pipelines[0][1].embedder.embed if self.pipelines else None
         topic = embed(filters.topic) if filters.topic.strip() and embed else None
         query_vector = None
         candidates = []
+        config = retrieval_settings.current()
         for source, pipeline in self.pipelines:
             rows = select(pipeline.records, source["label"], filters, topic)
             if not rows:
                 continue
             self.eligible_count += len(rows)
             if query_vector is None:
-                query_vector = embed(question)
-            for item in pipeline.search(question, query_vector, rows, limit or self.top_k):
+                with tracing.span("embed.query", "model", model=pipeline.config.embedding_model):
+                    query_vector = embed(question)
+            with tracing.span("search", "stage", source=source["label"], eligible=len(rows),
+                              dense=config.dense, lexical=config.lexical, acronym=config.acronym,
+                              metadata=config.metadata) as step:
+                found = pipeline.search(question, query_vector, rows, k)
+                step.set(found=len(found), top=[f"{r.get('location', '')} · {r['score']:.2f}" for r in found[:3]])
+            for item in found:
                 item = dict(item)
                 local_location = item.get("location", f"page={item['page']}")
                 item["local_location"] = local_location
@@ -196,14 +276,25 @@ class RAGCollection:
                 continue
             # File-level filters use the dataset-relative label, also for nested code folders.
             scoped = Filters({k: v for k, v in filters.fields.items() if k != "source"})
-            for hit in pipeline.retrieve(question, limit or self.top_k, scoped):
+            for hit in pipeline.retrieve(question, k, scoped):
                 candidates.append(dict(hit, local_location=hit["location"], source_file=source["label"],
                                        location=f"{source['label']}::{hit['location']}"))
         candidates.sort(key=lambda item: item["score"], reverse=True)
-        return diversify(candidates, limit or self.top_k)
+        return candidates
 
     def retrieve(self, question: str, limit=None, filters: Filters | None = None, csv_plans=None) -> list[dict]:
         """Filter first, embed each query once, then rank across sources."""
+        came_from = "chosen for this run" if retrieval_settings.explicit() else "dataset profile"
+        with self.retrieval_scope() as chosen:
+            with tracing.span("retrieval.settings", "check", applied=chosen.label(), source=came_from):
+                pass
+            shown = _SETTINGS_SHOWN.set(True)
+            try:
+                return self._retrieve(question, limit, filters, csv_plans)
+            finally:
+                _SETTINGS_SHOWN.reset(shown)
+
+    def _retrieve(self, question: str, limit=None, filters: Filters | None = None, csv_plans=None) -> list[dict]:
         self.require_ready()
         filters = filters or Filters()
         self.eligible_count = 0
@@ -218,15 +309,53 @@ class RAGCollection:
                 check_inputs(catalog)
                 if csv_plans is None and not filters.topic and family_query(question, catalog):
                     return table_evidence(self.tables, question, [], None, filters, limit or self.top_k)
-        documents = self.documents(question, limit, filters)
-        data = table_evidence(self.tables, question, documents, csv_plans, filters, limit or self.top_k)
-        try:
-            cells = cell_evidence(question, self.big)
-        except Exception:  # an unreadable table must never break the answer
-            cells = []
+        with tracing.span("retrieve.documents", "stage") as step:
+            documents = self.documents(question, limit, filters)
+            step.set(passages=len(documents), sources=sorted({r["source_file"] for r in documents}))
+        if self.tables:
+            with tracing.span("tables", "store") as step:
+                data = table_evidence(self.tables, question, documents, csv_plans, filters, limit or self.top_k)
+                step.set(rows=len(data))
+        else:
+            data = table_evidence(self.tables, question, documents, csv_plans, filters, limit or self.top_k)
+        with tracing.span("cells.lookup", "tool") as step:
+            try:
+                cells = cell_evidence(question, self.big)
+            except Exception as exc:  # an unreadable table must never break the answer
+                cells = []
+                step.set(failed=f"{type(exc).__name__}")
+            step.set(found=len(cells), skipped=not cells)
         # An exact cell lookup beats a model-written query, so it replaces it.
-        data = cells + data if cells else data + self.sql_evidence(question)
-        return budget(data + documents, limit or self.top_k)
+        if cells:
+            data = cells + data
+        else:
+            with tracing.span("sql", "tool") as step:
+                rows = self.sql_evidence(question)
+                step.set(found=len(rows), skipped=not rows,
+                         sql=rows[0]["metadata"].get("sql", "") if rows else "")
+            data = data + rows
+        if retrieval_settings.current().supersede:
+            with tracing.span("supersede", "check") as step:
+                kept = self.superseded(documents, data)
+                step.set(dropped=len(documents) - len(kept), skipped=len(kept) == len(documents))
+        else:
+            kept = documents
+        with tracing.span("budget", "check", limit=limit or self.top_k) as step:
+            chosen = budget(data + kept, limit or self.top_k)
+            step.set(kept=len(chosen), evidence=[r["location"] for r in chosen])
+        return chosen
+
+    def superseded(self, documents: list[dict], data: list[dict]) -> list[dict]:
+        """Drop narrated rows of a table that a complete SQL query has just read.
+
+        The query saw every row; a narrated passage is a sample of a few. Left side by side, a small model
+        takes a number from the sample (one report's 368 rows) instead of the exact answer (2,140)."""
+        files = {str(Path(f)) for row in data if not row["metadata"].get("truncated")
+                 for f in row["metadata"].get("files", [])}
+        if not files:
+            return documents
+        twins = {s["label"] for s, _ in self.pipelines if s["connector"] == "table_text" and str(Path(s["path"])) in files}
+        return [d for d in documents if d.get("source_file") not in twins]
 
     def sql_evidence(self, question: str) -> list[dict]:
         """Text-to-SQL over the big data files the question seems to be about. Silent when it cannot help.

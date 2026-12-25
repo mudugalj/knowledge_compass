@@ -58,9 +58,20 @@ def model_path(key):
     return Path(root).expanduser().resolve() / MODELS[key].filename
 
 
+def is_mlx(key):
+    return DISK.get(key, {}).get("backend") == "mlx"
+
+
+def adapter_path(key):
+    return Path(DISK[key]["adapter"]).expanduser().resolve()
+
+
 def files(key):
     """Check for all shards and supporting files without loading model weights."""
     path = model_path(key)
+    if is_mlx(key):
+        return [*(path / n for n in ("config.json", "tokenizer.json", "model.safetensors")),
+                adapter_path(key) / "adapter_config.json", adapter_path(key) / "adapters.safetensors"]
     if path.suffix == ".gguf":
         return [path]
     paths = [path / name for name in ("config.json", "tokenizer.json", "tokenizer_config.json")]
@@ -108,9 +119,10 @@ _loaded = {}
 
 
 @contextmanager
-def runtime(key, loader):
+def runtime(key, loader, slot=None):
+    """`slot` keeps a second model loaded beside the answer model, such as the SQL writer."""
     with _lock:
-        slot = "embedding" if key in EMBEDDERS else "answer"
+        slot = slot or ("embedding" if key in EMBEDDERS else "answer")
         version = revision(key)
         if slot not in _loaded or _loaded[slot][0] != version:
             _loaded.pop(slot, None)

@@ -3,6 +3,7 @@
 import json
 import os
 import unittest
+from unittest import mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import PropertyMock, patch
@@ -142,6 +143,24 @@ class Harness(unittest.TestCase):
         _, steps = run("what is impacted by Bk_Days", AGENT, self.collection, (helper,))
         self.assertEqual([(s["agent"], s["tool"]) for s in steps][:2],
                          [("Helper", "impact"), ("Test agent", "search_documents")])
+
+    def test_a_cell_value_from_the_knowledge_layer_skips_slow_repeats(self):
+        """After get_cell_value found the value, the lead's planned SQL and impact search are skipped."""
+        self.collection.generator.complete = lambda prompt: "query_data: count\nimpact: Bk_Days\nsearch_documents: x"
+        explainer = Agent("Explainer", ("Demo",), "", ("get_cell_value",), "", ("makes up",), "assistant")
+        lead = Agent("Lead", ("Demo",), "", ("query_data", "impact", "search_documents"), "")
+        value = [{"location": "kl::v", "source_file": "Knowledge layer", "text": "J9 = 76"}]
+        with mock.patch("rag_core.knowledge.tools.run_tool", return_value=value):
+            _, steps = run("what makes up J9", lead, self.collection, (explainer,))
+        self.assertEqual([s["tool"] for s in steps], ["get_cell_value", "search_documents"])
+
+    def test_without_a_cell_value_the_plan_runs_in_full(self):
+        self.collection.generator.complete = lambda prompt: "query_data: count\nimpact: Bk_Days"
+        explainer = Agent("Explainer", ("Demo",), "", ("get_cell_value",), "", ("makes up",), "assistant")
+        lead = Agent("Lead", ("Demo",), "", ("query_data", "impact"), "")
+        with mock.patch("rag_core.knowledge.tools.run_tool", return_value=[]):
+            _, steps = run("what makes up J9", lead, self.collection, (explainer,))
+        self.assertEqual([s["tool"] for s in steps], ["get_cell_value", "query_data", "impact"])
 
     def test_saving_checks_the_definition(self):
         base = {"name": "A", "role": "primary", "targets": ["W"], "tools": ["impact"], "keywords": []}

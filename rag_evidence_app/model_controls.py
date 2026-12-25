@@ -33,18 +33,19 @@ def embedding_picker():
     return model
 
 
-def answer_picker(slots=None):
+def answer_picker(slots=None, scope=None):
     """Choose the answer and judge models. Return False if the choice cannot be used.
 
     `slots` is (place for the answer model, place for the judge, place for notes); by default they are stacked here.
+    `scope` is the dataset or workspace name: a model trained for one subject is offered only there.
     """
     state = st.session_state
     last_model, last_think, last_images, last_judge = settings()
     if disk_mode():
-        choices = candidates("answer")
+        choices = candidates("answer", scope)
         default = last_model
         if default not in choices:
-            default = configured(False)
+            default = configured(False) if configured(False) in choices else choices[0]
     else:
         choices = list(dict.fromkeys([configured(False), *CONFIG["ollama"]["answers"], *ONLINE]))
         default = last_model if last_model in choices else choices[0]

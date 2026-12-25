@@ -16,7 +16,7 @@ from .config import RAGConfig
 from .policy import require_source
 from .retrieval.filters import Filters, select
 from .vectors import BACKENDS, open_index
-from .connectors import CONNECTORS, get_connector
+from .connectors import get_connector
 from .connectors.capabilities import CSV, DATA, NATIVE, detect
 from . import native
 from .embeddings import get_embedder
@@ -328,7 +328,3 @@ class RAGPipeline:
     def run(self, question: str, include_images: bool | None = None, limit: int | None = None, filters=None) -> dict:
         evidence = self.retrieve(question, limit, filters)
         return {**self.answer(question, evidence, include_images), "evidence": evidence}
-
-
-def connector_labels() -> dict[str, str]:
-    return {key: value[0] for key, value in CONNECTORS.items()}

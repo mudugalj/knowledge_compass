@@ -85,7 +85,10 @@ class BigSource:
             "text": result.as_text(), "source_type": "sql_table", "source_connector": "sql_table",
             "source_file": label, "source": str(self.path), "revision": checksum(self.path),
             "chunking_strategy": "text-to-SQL", "chunking_version": "sql-v1",
-            "metadata": {"operation": "sql", "sql": result.sql, "columns": result.columns, "rows": len(result.rows)},
+            "metadata": {"operation": "sql", "sql": result.sql, "columns": result.columns, "rows": len(result.rows),
+                         "truncated": result.truncated,
+                         # The original files behind the tables the query read: their narrated rows are superseded.
+                         "files": sorted({t.source for t in self.tables if t.name in used or len(self.tables) == 1})},
             "heading_path": [], "semantic": None, "lexical": None, "acronym": None, "score": 1.0,
         }
         return pin([row], row["revision"])  # gives the row the evidence_id the review step relies on

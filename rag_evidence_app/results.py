@@ -8,6 +8,7 @@ from rag_core.catalog import ONLINE
 from rag_core.tables.storage import ENGINES
 from rag_core.local_models import model_name
 from rag_core.metadata import cite_label
+from rag_core.evidence import ungrounded
 from rag_evidence_app.citations import citation_link, display_location, format_answer
 
 DATA_RESULTS = {"sql_table", "csv_large"}
@@ -201,6 +202,10 @@ def show_result(record, images):
                 st.text(record["answer"])
         elif record.get("status") != "calculated":
             st.markdown(text)
+        if record.get("status") == "generated" and (unsupported := ungrounded(record["answer"], evidence,
+                                                                              record.get("question", ""))):
+            st.warning("Not found in the evidence: " + ", ".join(unsupported[:12]) +
+                       ". The model may have changed these values. Check them against the query result and sources.")
         if any(CUT_OFF in row["text"] for row in evidence):
             st.warning("A query result was cut off at the row limit. Lists and counts in this answer may be incomplete.")
         if unknown:

@@ -1,0 +1,1104 @@
+{
+ "about": "Recorded event stream for Demo mode (illustrative values). Each event is exactly what GET /api/runs/{id}/events sends, plus t = seconds since the run started.",
+ "scope": "MAS610",
+ "question": "Which report has the most cells?",
+ "model": "disk:qwen3-8b",
+ "approve": "manual",
+ "events": [
+  {
+   "t": 0,
+   "seq": 0,
+   "event": "status",
+   "status": "retrieving"
+  },
+  {
+   "t": 0,
+   "seq": 1,
+   "event": "span.start",
+   "span": {
+    "id": "s1",
+    "name": "question",
+    "kind": "run",
+    "parent": null,
+    "start": 1766645400,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "question": "Which report has the most cells?",
+     "scope": "MAS610",
+     "model": "disk:qwen3-8b",
+     "retrieval": "baseline",
+     "agent": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.004,
+   "seq": 2,
+   "event": "span.start",
+   "span": {
+    "id": "s2",
+    "name": "wait.model",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645400.004,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 0.006,
+   "seq": 3,
+   "event": "span.end",
+   "span": {
+    "id": "s2",
+    "name": "wait.model",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645400.004,
+    "end": 1766645400.006,
+    "ms": 2,
+    "status": "ok",
+    "attrs": {
+     "skipped": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.01,
+   "seq": 4,
+   "event": "span.start",
+   "span": {
+    "id": "s3",
+    "name": "open.collection",
+    "kind": "store",
+    "parent": "s1",
+    "start": 1766645400.01,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "scope": "MAS610"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.19,
+   "seq": 5,
+   "event": "span.end",
+   "span": {
+    "id": "s3",
+    "name": "open.collection",
+    "kind": "store",
+    "parent": "s1",
+    "start": 1766645400.01,
+    "end": 1766645400.19,
+    "ms": 180,
+    "status": "ok",
+    "attrs": {
+     "scope": "MAS610",
+     "sources": 6,
+     "passages_sources": 5,
+     "tables": 3
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.195,
+   "seq": 6,
+   "event": "span.start",
+   "span": {
+    "id": "s4",
+    "name": "retrieve.documents",
+    "kind": "stage",
+    "parent": "s1",
+    "start": 1766645400.195,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 0.2,
+   "seq": 7,
+   "event": "span.start",
+   "span": {
+    "id": "s5",
+    "name": "embed.query",
+    "kind": "model",
+    "parent": "s4",
+    "start": 1766645400.2,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "model": "disk:qwen3-embedding-0.6b"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.245,
+   "seq": 8,
+   "event": "span.end",
+   "span": {
+    "id": "s5",
+    "name": "embed.query",
+    "kind": "model",
+    "parent": "s4",
+    "start": 1766645400.2,
+    "end": 1766645400.245,
+    "ms": 45,
+    "status": "ok",
+    "attrs": {
+     "model": "disk:qwen3-embedding-0.6b",
+     "tokens_in": 11,
+     "dimensions": 1024
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.25,
+   "seq": 9,
+   "event": "span.start",
+   "span": {
+    "id": "s6",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.25,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "source": "MAS Notice 610",
+     "eligible": 412
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.33,
+   "seq": 10,
+   "event": "span.end",
+   "span": {
+    "id": "s6",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.25,
+    "end": 1766645400.33,
+    "ms": 80,
+    "status": "ok",
+    "attrs": {
+     "source": "MAS Notice 610",
+     "eligible": 412,
+     "found": 8,
+     "top": [
+      "MAS Notice 610::page=3 · 0.71",
+      "MAS Notice 610::page=41 · 0.64",
+      "MAS Notice 610::page=2 · 0.58"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.332,
+   "seq": 11,
+   "event": "span.start",
+   "span": {
+    "id": "s7",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.332,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "source": "MAS610 FAQ",
+     "eligible": 186
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.39,
+   "seq": 12,
+   "event": "span.end",
+   "span": {
+    "id": "s7",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.332,
+    "end": 1766645400.39,
+    "ms": 58,
+    "status": "ok",
+    "attrs": {
+     "source": "MAS610 FAQ",
+     "eligible": 186,
+     "found": 8,
+     "top": [
+      "MAS610 FAQ::line=88 · 0.62",
+      "MAS610 FAQ::line=412 · 0.55"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.392,
+   "seq": 13,
+   "event": "span.start",
+   "span": {
+    "id": "s8",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.392,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "source": "Guidelines MAS610",
+     "eligible": 530
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.47,
+   "seq": 14,
+   "event": "span.end",
+   "span": {
+    "id": "s8",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.392,
+    "end": 1766645400.47,
+    "ms": 78,
+    "status": "ok",
+    "attrs": {
+     "source": "Guidelines MAS610",
+     "eligible": 530,
+     "found": 8,
+     "top": [
+      "Guidelines MAS610::line=256 · 0.60",
+      "Guidelines MAS610::line=31 · 0.52"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.472,
+   "seq": 15,
+   "event": "span.start",
+   "span": {
+    "id": "s9",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.472,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "source": "Data tables taxonomy",
+     "eligible": 64
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.56,
+   "seq": 16,
+   "event": "span.end",
+   "span": {
+    "id": "s9",
+    "name": "search",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.472,
+    "end": 1766645400.56,
+    "ms": 88,
+    "status": "ok",
+    "attrs": {
+     "source": "Data tables taxonomy",
+     "eligible": 64,
+     "found": 8,
+     "top": [
+      "Data tables taxonomy::table=taxonomy;row=1 · 0.66"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.565,
+   "seq": 17,
+   "event": "span.start",
+   "span": {
+    "id": "s10",
+    "name": "diversify",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.565,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "candidates": 32,
+     "limit": 6
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.59,
+   "seq": 18,
+   "event": "span.end",
+   "span": {
+    "id": "s10",
+    "name": "diversify",
+    "kind": "stage",
+    "parent": "s4",
+    "start": 1766645400.565,
+    "end": 1766645400.59,
+    "ms": 25,
+    "status": "ok",
+    "attrs": {
+     "candidates": 32,
+     "limit": 6,
+     "kept": 6,
+     "files": [
+      "Guidelines_MAS610_1003_18_Aug_2020.md",
+      "MAS Notice 610_2024.pdf",
+      "MAS610_FAQ_Dec2024.md",
+      "taxonomy.parquet"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.7,
+   "seq": 19,
+   "event": "span.end",
+   "span": {
+    "id": "s4",
+    "name": "retrieve.documents",
+    "kind": "stage",
+    "parent": "s1",
+    "start": 1766645400.195,
+    "end": 1766645400.7,
+    "ms": 505,
+    "status": "ok",
+    "attrs": {
+     "passages": 6,
+     "sources": [
+      "MAS Notice 610_2024.pdf",
+      "MAS610_FAQ_Dec2024.md",
+      "Guidelines_MAS610_1003_18_Aug_2020.md",
+      "taxonomy.parquet"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.705,
+   "seq": 20,
+   "event": "span.start",
+   "span": {
+    "id": "s11",
+    "name": "cells.lookup",
+    "kind": "tool",
+    "parent": "s1",
+    "start": 1766645400.705,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 0.76,
+   "seq": 21,
+   "event": "span.end",
+   "span": {
+    "id": "s11",
+    "name": "cells.lookup",
+    "kind": "tool",
+    "parent": "s1",
+    "start": 1766645400.705,
+    "end": 1766645400.76,
+    "ms": 55,
+    "status": "ok",
+    "attrs": {
+     "found": 0,
+     "skipped": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 0.765,
+   "seq": 22,
+   "event": "span.start",
+   "span": {
+    "id": "s12",
+    "name": "sql",
+    "kind": "tool",
+    "parent": "s1",
+    "start": 1766645400.765,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 0.77,
+   "seq": 23,
+   "event": "span.start",
+   "span": {
+    "id": "s13",
+    "name": "sql.write",
+    "kind": "model",
+    "parent": "s12",
+    "start": 1766645400.77,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "attempt": 1,
+     "tables": [
+      "taxonomy",
+      "mapping",
+      "cells"
+     ],
+     "retry_error": "",
+     "model": "disk:qwen3-8b"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.7,
+   "seq": 24,
+   "event": "span.end",
+   "span": {
+    "id": "s13",
+    "name": "sql.write",
+    "kind": "model",
+    "parent": "s12",
+    "start": 1766645400.77,
+    "end": 1766645402.7,
+    "ms": 1930,
+    "status": "ok",
+    "attrs": {
+     "attempt": 1,
+     "tables": [
+      "taxonomy",
+      "mapping",
+      "cells"
+     ],
+     "retry_error": "",
+     "model": "disk:qwen3-8b",
+     "tokens_in": 2412,
+     "tokens_out": 61,
+     "context_window": 32768,
+     "reply": "SELECT report, COUNT(*) AS cells\nFROM taxonomy\nGROUP BY report\nORDER BY cells DESC\nLIMIT 1;"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.705,
+   "seq": 25,
+   "event": "span.start",
+   "span": {
+    "id": "s14",
+    "name": "sql.run",
+    "kind": "store",
+    "parent": "s12",
+    "start": 1766645402.705,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "sql": "SELECT report, COUNT(*) AS cells\nFROM taxonomy\nGROUP BY report\nORDER BY cells DESC\nLIMIT 1;"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.93,
+   "seq": 26,
+   "event": "span.end",
+   "span": {
+    "id": "s14",
+    "name": "sql.run",
+    "kind": "store",
+    "parent": "s12",
+    "start": 1766645402.705,
+    "end": 1766645402.93,
+    "ms": 225,
+    "status": "ok",
+    "attrs": {
+     "sql": "SELECT report, COUNT(*) AS cells\nFROM taxonomy\nGROUP BY report\nORDER BY cells DESC\nLIMIT 1;",
+     "rows": 1,
+     "truncated": false,
+     "columns": [
+      "report",
+      "cells"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.95,
+   "seq": 27,
+   "event": "span.end",
+   "span": {
+    "id": "s12",
+    "name": "sql",
+    "kind": "tool",
+    "parent": "s1",
+    "start": 1766645400.765,
+    "end": 1766645402.95,
+    "ms": 2185,
+    "status": "ok",
+    "attrs": {
+     "found": 1,
+     "skipped": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.955,
+   "seq": 28,
+   "event": "span.start",
+   "span": {
+    "id": "s15",
+    "name": "supersede",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645402.955,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 2.97,
+   "seq": 29,
+   "event": "span.end",
+   "span": {
+    "id": "s15",
+    "name": "supersede",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645402.955,
+    "end": 1766645402.97,
+    "ms": 15,
+    "status": "ok",
+    "attrs": {
+     "dropped": 1,
+     "skipped": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.975,
+   "seq": 30,
+   "event": "span.start",
+   "span": {
+    "id": "s16",
+    "name": "budget",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645402.975,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "limit": 6
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.99,
+   "seq": 31,
+   "event": "span.end",
+   "span": {
+    "id": "s16",
+    "name": "budget",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645402.975,
+    "end": 1766645402.99,
+    "ms": 15,
+    "status": "ok",
+    "attrs": {
+     "limit": 6,
+     "kept": 6,
+     "evidence": [
+      "Data tables taxonomy::sql",
+      "MAS Notice 610::page=3",
+      "Data tables taxonomy::table=taxonomy;row=1",
+      "MAS610 FAQ::line=88",
+      "Guidelines MAS610::line=256",
+      "MAS Notice 610::page=41"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 2.995,
+   "seq": 32,
+   "event": "status",
+   "status": "awaiting_approval"
+  },
+  {
+   "t": 2.996,
+   "seq": 33,
+   "event": "checkpoint",
+   "name": "evidence",
+   "evidence": [
+    {
+     "id": "E3f9a1c07d2b6e4810aa",
+     "location": "Data tables taxonomy::sql",
+     "source": "taxonomy.parquet",
+     "page": null,
+     "kind": "sql",
+     "text": "SQL result (1 row)\n\n| report | cells |\n| --- | --- |\n| I_FX_IR_I | 2140 |",
+     "score": 1,
+     "semantic": null,
+     "lexical": null,
+     "acronym": null,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "SELECT report, COUNT(*) AS cells\nFROM taxonomy\nGROUP BY report\nORDER BY cells DESC\nLIMIT 1;",
+     "chunking": ""
+    },
+    {
+     "id": "E0b77d2a91c4f5e6a103",
+     "location": "MAS Notice 610::page=3",
+     "source": "MAS Notice 610_2024.pdf",
+     "page": 3,
+     "kind": "passage",
+     "text": "The returns to be submitted under this Notice are set out in the Appendices. Each Appendix specifies the forms, the tables within each form and the items to be reported…",
+     "score": 0.712,
+     "semantic": 0.641,
+     "lexical": 0.412,
+     "acronym": 0.5,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "",
+     "chunking": "page"
+    },
+    {
+     "id": "E5c1e8f0a2d94b37c6e1",
+     "location": "Data tables taxonomy::table=taxonomy;row=1",
+     "source": "taxonomy.parquet",
+     "page": null,
+     "kind": "table",
+     "text": "report=I_FX_IR_I; form=Appendix I; table=FX and interest rate derivatives; cells=2140",
+     "score": 0.664,
+     "semantic": 0.598,
+     "lexical": 0.305,
+     "acronym": 0.75,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "",
+     "chunking": "row"
+    },
+    {
+     "id": "E9d2b4a6c8e0f1a3b5c7",
+     "location": "MAS610 FAQ::line=88",
+     "source": "MAS610_FAQ_Dec2024.md",
+     "page": null,
+     "kind": "passage",
+     "text": "Q: Do banks need to complete every cell of every form? A: Banks should report all applicable items; cells that are not applicable should be left blank as set out in the instructions…",
+     "score": 0.621,
+     "semantic": 0.587,
+     "lexical": 0.288,
+     "acronym": 0.25,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "",
+     "chunking": "markdown"
+    },
+    {
+     "id": "E2a4c6e8b0d1f3a5c7e9",
+     "location": "Guidelines MAS610::line=256",
+     "source": "Guidelines_MAS610_1003_18_Aug_2020.md",
+     "page": null,
+     "kind": "passage",
+     "text": "Each return is identified by its report code. The report code, form and table together identify the template in which an item is reported…",
+     "score": 0.598,
+     "semantic": 0.552,
+     "lexical": 0.231,
+     "acronym": 0.5,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "",
+     "chunking": "markdown"
+    },
+    {
+     "id": "E7e9a1c3b5d7f9a2c4e6",
+     "location": "MAS Notice 610::page=41",
+     "source": "MAS Notice 610_2024.pdf",
+     "page": 41,
+     "kind": "passage",
+     "text": "Appendix I sets out the reporting of foreign exchange and interest rate derivative positions, broken down by counterparty and residual maturity…",
+     "score": 0.574,
+     "semantic": 0.533,
+     "lexical": 0.198,
+     "acronym": 0.25,
+     "rerank": null,
+     "matched_query": "Which report has the most cells?",
+     "sql": "",
+     "chunking": "page"
+    }
+   ]
+  },
+  {
+   "t": 3,
+   "seq": 34,
+   "event": "span.start",
+   "span": {
+    "id": "s17",
+    "name": "checkpoint.approval",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645403,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "mode": "manual",
+     "offered": 6
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 5.6,
+   "seq": 35,
+   "event": "span.end",
+   "span": {
+    "id": "s17",
+    "name": "checkpoint.approval",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645403,
+    "end": 1766645405.6,
+    "ms": 2600,
+    "status": "ok",
+    "attrs": {
+     "mode": "manual",
+     "offered": 6,
+     "approved": 6
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 5.602,
+   "seq": 36,
+   "event": "status",
+   "status": "generating"
+  },
+  {
+   "t": 5.605,
+   "seq": 37,
+   "event": "span.start",
+   "span": {
+    "id": "s18",
+    "name": "wait.model",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645405.605,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 5.607,
+   "seq": 38,
+   "event": "span.end",
+   "span": {
+    "id": "s18",
+    "name": "wait.model",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645405.605,
+    "end": 1766645405.607,
+    "ms": 2,
+    "status": "ok",
+    "attrs": {
+     "skipped": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 5.61,
+   "seq": 39,
+   "event": "span.start",
+   "span": {
+    "id": "s19",
+    "name": "prompt.build",
+    "kind": "stage",
+    "parent": "s1",
+    "start": 1766645405.61,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "passages": 6,
+     "images": 0
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 5.625,
+   "seq": 40,
+   "event": "span.end",
+   "span": {
+    "id": "s19",
+    "name": "prompt.build",
+    "kind": "stage",
+    "parent": "s1",
+    "start": 1766645405.61,
+    "end": 1766645405.625,
+    "ms": 15,
+    "status": "ok",
+    "attrs": {
+     "passages": 6,
+     "images": 0,
+     "chars": 4630,
+     "labels": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+     ]
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 5.63,
+   "seq": 41,
+   "event": "span.start",
+   "span": {
+    "id": "s20",
+    "name": "generate",
+    "kind": "model",
+    "parent": "s1",
+    "start": 1766645405.63,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {
+     "model": "disk:qwen3-8b"
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 9.8,
+   "seq": 42,
+   "event": "span.end",
+   "span": {
+    "id": "s20",
+    "name": "generate",
+    "kind": "model",
+    "parent": "s1",
+    "start": 1766645405.63,
+    "end": 1766645409.8,
+    "ms": 4170,
+    "status": "ok",
+    "attrs": {
+     "model": "disk:qwen3-8b",
+     "tokens_in": 3108,
+     "tokens_out": 92,
+     "context_window": 32768,
+     "chars": 96
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 9.805,
+   "seq": 43,
+   "event": "span.start",
+   "span": {
+    "id": "s21",
+    "name": "citations.map",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645409.805,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 9.82,
+   "seq": 44,
+   "event": "span.end",
+   "span": {
+    "id": "s21",
+    "name": "citations.map",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645409.805,
+    "end": 1766645409.82,
+    "ms": 15,
+    "status": "ok",
+    "attrs": {
+     "cited": [
+      "S1"
+     ],
+     "unknown": []
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 9.825,
+   "seq": 45,
+   "event": "span.start",
+   "span": {
+    "id": "s22",
+    "name": "check.ungrounded",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645409.825,
+    "end": null,
+    "ms": null,
+    "status": "running",
+    "attrs": {},
+    "error": ""
+   }
+  },
+  {
+   "t": 9.85,
+   "seq": 46,
+   "event": "span.end",
+   "span": {
+    "id": "s22",
+    "name": "check.ungrounded",
+    "kind": "check",
+    "parent": "s1",
+    "start": 1766645409.825,
+    "end": 1766645409.85,
+    "ms": 25,
+    "status": "ok",
+    "attrs": {
+     "flagged": [],
+     "skipped": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 9.852,
+   "seq": 47,
+   "event": "result",
+   "answer": "I_FX_IR_I has the most cells, 2,140 [Data tables taxonomy::sql].",
+   "citations": [
+    "Data tables taxonomy::sql"
+   ],
+   "flags": [],
+   "status": "ok"
+  },
+  {
+   "t": 9.86,
+   "seq": 48,
+   "event": "span.end",
+   "span": {
+    "id": "s1",
+    "name": "question",
+    "kind": "run",
+    "parent": null,
+    "start": 1766645400,
+    "end": 1766645409.86,
+    "ms": 9860,
+    "status": "ok",
+    "attrs": {
+     "question": "Which report has the most cells?",
+     "scope": "MAS610",
+     "model": "disk:qwen3-8b",
+     "retrieval": "baseline",
+     "agent": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "t": 9.861,
+   "seq": 49,
+   "event": "status",
+   "status": "done"
+  },
+  {
+   "t": 9.862,
+   "seq": 50,
+   "event": "done",
+   "run": {
+    "id": "demo-mas610-most-cells",
+    "scope": "MAS610",
+    "question": "Which report has the most cells?",
+    "model": "disk:qwen3-8b",
+    "status": "done",
+    "created": 1766645400,
+    "agent": false,
+    "retrieval": "baseline",
+    "totals": {
+     "tokens_in": 5531,
+     "tokens_out": 153,
+     "cost_usd": 0,
+     "model_ms": 6145,
+     "steps": 22
+    }
+   }
+  }
+ ]
+}

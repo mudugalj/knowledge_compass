@@ -1,0 +1,8 @@
+# [EXAMPLE] Generated synthetic bank data for fine-tuning mas610-run3 (finetune/families_kl.py). Not real.
+synthetic: true
+description: Synthetic variant v11 for training the answer model to copy tool output.
+report_dates: ["2025-05-31"]
+tables:
+  customers: customers.csv
+  deposits: deposits.csv
+  fx_rates: fx_rates.csv

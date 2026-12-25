@@ -1,0 +1,6 @@
+cust_no,party_type_cd,ssic_section,nationality_cd,residence_country_cd,work_country_cd
+C1,IND,,SG,SG,SG
+C2,IND,,IN,SG,SG
+C3,IND,,GB,GB,GB
+C4,CORP,G,,SG,
+C5,IND,,MY,MY,SG

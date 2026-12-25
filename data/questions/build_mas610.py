@@ -17,7 +17,16 @@ HERE = Path(__file__).parent
 OVERVIEW = HERE.parent / "mas610_raw" / "report_overview.csv"  # facts are computed from the raw table
 NOTICES = {"notice": "MAS Notice 610_2024.pdf", "guidelines": "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
            "faq": "Frequently Asked Questions 3 Dec 2024.pdf", "act": "Banking Act 1970.pdf"}
-BY_TAG = {"P": {"any_of": [NOTICES["notice"], NOTICES["guidelines"], NOTICES["faq"]]},
+# prep/mas610_docs.py turns these two PDFs into Markdown; either file counts as the right source.
+CONVERTED = {NOTICES["guidelines"]: "Guidelines_MAS610_1003_18_Aug_2020.md",
+             NOTICES["faq"]: "FAQ_MAS610_1003_3_Dec_2024.md"}
+
+
+def either(*names: str) -> list[str]:
+    return [n for name in names for n in [name] + ([CONVERTED[name]] if name in CONVERTED else [])]
+
+
+BY_TAG = {"P": {"any_of": either(NOTICES["notice"], NOTICES["guidelines"], NOTICES["faq"])},
           "R": {"any_of": ["mas610_reference.xlsx", "taxonomy.parquet"]},
           "X": {"any_of": ["taxonomy.parquet", "template_formulas.parquet"]},
           "S": {"any_of": ["mas610_reference.xlsx", "xsd_enumerations.parquet", "taxonomy.parquet"]}}
@@ -66,7 +75,7 @@ def build() -> dict:
             continue
         expected: dict = {}
         if tag in BY_TAG:
-            expected["sources"] = [{"document": SPECIFIC[number]}] if number in SPECIFIC else [BY_TAG[tag]]
+            expected["sources"] = [{"any_of": either(SPECIFIC[number])}] if number in SPECIFIC else [BY_TAG[tag]]
         if tag == "N":
             expected["negative"] = number in {55, 56, 58, 59, 60}
         if number in facts:

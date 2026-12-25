@@ -1,0 +1,32 @@
+{
+  "_about": "Per-dataset retrieval settings and synonym groups. Keys are workspace or dataset names, compared case-insensitively, so 'mas610' covers the MAS610 workspace and the mas610 dataset. 'settings' overrides the defaults in rag_core/retrieval/settings.py; 'synonyms' are groups of terms that mean the same thing. Every change here is measured with rag_core.experiments first: see docs/RARITY_WEIGHTING.md.",
+  "mas610": {
+    "settings": {
+      "lexical": 0.0,
+      "acronym_idf": true,
+      "synonyms": true
+    },
+    "synonyms": [
+      [
+        "MAS",
+        "the Authority",
+        "Monetary Authority of Singapore"
+      ],
+      [
+        "SSIC",
+        "Singapore Standard Industrial Classification"
+      ],
+      [
+        "NBFI",
+        "Non-Bank Financial Institution",
+        "Non-Bank Financial Institutions"
+      ],
+      [
+        "PSE",
+        "Public Sector Entity",
+        "Public Sector Entities"
+      ]
+    ],
+    "_why": "2026-12-25 experiment (docs/RARITY_WEIGHTING.md): rarity-weighted acronyms + synonyms + BM25 off finds every scored question within 5 (recall@5 1.000 vs 0.909 before), at the cost of rank 1 (0.697 vs 0.758). The app hands the model 6-8 passages, so being in the top 5 matters more than being first."
+  }
+}

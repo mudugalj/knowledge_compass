@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+from .evidence import ungrounded
+
 FILLER = {"a", "an", "and", "are", "as", "be", "by", "for", "in", "is", "it", "of", "on", "or", "the", "to", "under", "with"}
 ANSWER_SHARE = 0.8
 ABSTAIN_WORDS = ("insufficient evidence", "not specified", "does not", "no evidence", "cannot", "not provided", "not in",
@@ -61,6 +63,8 @@ def _names(row: dict) -> set[str]:
     for label in str(row.get("source_file", "")).split("::")[0].split(" + "):  # a joined SQL answer names every file
         workbook = label.split(" · ")[0]  # "book.xlsx · Sheet" is one tab of book.xlsx
         names |= {PurePosixPath(workbook).name, workbook.removesuffix(" (rows)"), PurePosixPath(workbook.removesuffix(" (rows)")).name}
+    # A SQL result names the files behind the tables it read.
+    names |= {PurePosixPath(str(f)).name for f in (row.get("metadata") or {}).get("files", [])}
     return names | {PurePosixPath(str(row.get("source", ""))).name}
 
 
@@ -102,6 +106,7 @@ def evaluate(cases: list[dict], retrieve, answer=None) -> list[dict]:
         results.append({"id": case["id"], "query": case["query"], "tags": case["tags"],
                         "expected": case["answer"] or ", ".join(case["facts"]), "answer": text, "error": error,
                         "source_found": found, "answer_ok": correct,
+                        "ungrounded": ungrounded(text, rows, case["query"]) if text else [],
                         "top_sources": [f"{r.get('source_file')} {r.get('location', '').split('::')[-1]}" for r in rows[:3]]})
     return results
 

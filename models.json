@@ -14,6 +14,12 @@
       "roles": ["answer", "judge"], "name": "Qwen3 8B", "images": false,
       "filename": "Qwen3-8B.gguf", "description": "Text and table results"
     },
+    "disk:qwen3-4b-mas610-run2": {
+      "roles": ["answer"], "name": "Qwen3 4B · MAS610 fine-tune (run2)", "images": false, "backend": "mlx", "scopes": ["mas610"],
+      "filename": "/Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit",
+      "adapter": "/Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/adapters/mas610-run2",
+      "description": "LoRA fine-tune of Qwen3 4B (MLX) · text and table results"
+    },
     "disk:qwen3.5-4b": {
       "roles": ["answer", "judge"], "name": "Qwen3.5 4B", "images": true,
       "filename": "Qwen3.5-4B", "description": "Text, tables and PDF images"

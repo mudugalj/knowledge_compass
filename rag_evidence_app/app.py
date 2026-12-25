@@ -24,7 +24,7 @@ from rag_core.index_cache import Status
 from rag_core.evidence import judge_applicable
 from rag_core.evaluation import dataset_scope, evidence_key
 from rag_core.catalog import ONLINE, audit_model
-from rag_core.connectors.capabilities import is_document, is_table, needs_import
+from rag_core.connectors.capabilities import is_document, needs_import
 from rag_core.local_models import configured, disk_mode, model_name, ready
 from rag_core.datasets import index_dir, resolve_sources, compatible_model, saved_datasets
 from rag_core.tables.families import DATASET as FAMILY_DATASET
@@ -58,7 +58,8 @@ def collection_for(sources, method, model, backend, think, encoder):
     key = (state.active_dataset, sources, method, model, backend, encoder, think)
     if state.get("collection_key") != key:
         state.collection = RAGCollection(sources, method, encoder, model,
-                                         cache_dir=index_dir(), vector_backend=backend, think=think)
+                                         cache_dir=index_dir(), vector_backend=backend, think=think,
+                                         scope=str(state.active_dataset or ""))
         state.collection_key = key
     return state.collection
 
@@ -143,7 +144,7 @@ def ask_panel(ds, side, scope_name):
         text_at = st.container()
         answer_at, judge_at, clear_at, ask_at = st.columns([1.5, 1.5, .8, 1], vertical_alignment="center")
         below = st.container()
-    usable = answer_picker((answer_at, judge_at, below))
+    usable = answer_picker((answer_at, judge_at, below), scope_name)
     model, think, images, judge = settings()
     images = images and any(s["connector"] == "pdf_images" for s in sources)
     if not ready(model) or (judge and not ready(judge)):

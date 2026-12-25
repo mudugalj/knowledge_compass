@@ -440,4 +440,4 @@ def open_collection(name: str, *, think: bool | None = None) -> RAGCollection:
         raise ValueError(f"No saved dataset named {name!r}. Known datasets: {', '.join(saved_datasets()) or 'none'}.")
     members = [m for m in resolve_sources(dataset) if not m.get("issue")]
     return RAGCollection(members, dataset.methods[0], dataset.model, configured(False), cache_dir=index_dir(),
-                         vector_backend=dataset.backend, think=think)
+                         vector_backend=dataset.backend, think=think, scope=name)

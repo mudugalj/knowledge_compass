@@ -1,0 +1,114 @@
+# Semantic layer: the certified metric registry and the cell-to-filter map.
+#
+# The model never writes SQL for a reported figure. get_cell_value builds the SQL from an entry here, with the
+# filters taken from the cell map, and DuckDB runs it. Labels as in the brief: [MAS] from MAS documents,
+# [EXAMPLE] invented for illustration, [TODO] not yet known.
+#
+# Status ladder: draft -> reviewed -> certified. Only a certified metric may produce a figure for real data.
+# A draft or reviewed metric runs on synthetic data only, and the result says so.
+
+version: 1
+metrics:
+  deposit_balance_sgd_thousand:
+    description: Deposit balances converted to SGD, in thousands. [EXAMPLE] (brief section 7)
+    unit: "S$'000"                                   # [MAS] unit of Appendix B2 Annex 2 Part I
+    expression: SUM(d.balance * fx.rate_to_sgd) / 1000
+    record_amount: d.balance * fx.rate_to_sgd / 1000  # one record's share, used by lineage; sums to expression
+    base_table: deposits d
+    joins:
+      - customers c ON c.customer_id = d.customer_id
+      - fx_rates fx ON fx.currency = d.currency AND fx.rate_date = d.report_date
+    dimensions:
+      report_date: d.report_date
+      deposit_type: d.deposit_type
+      counterparty_type: c.counterparty_type
+      residency: c.residency
+      currency: d.currency
+      nationality: c.nationality                     # only for "of which Singapore Citizens"; never for residency
+    record_keys:
+      deposit: d.deposit_id
+      customer: c.customer_id
+    checks:
+      fx_rate_required: true        # a deposit with no FX rate for its currency and date is an error, never dropped
+      customer_required: true       # a deposit with no customer record is an error
+      residency_values: [RESIDENT, NON_RESIDENT]   # anything else (or blank) goes to the exception list
+    status: draft                   # [TODO] certification by the regulatory reporting team
+    owner: TODO                     # [TODO] not yet known
+    version: 1
+    effective_date: "2024-07-01"    # MAS Notice 610 (Amendment) 2024 takes effect (Notice page 3)
+    provenance: inferred            # written from the brief's [EXAMPLE] metric, not yet confirmed by a person
+    reviewed: false
+    rounding: "[TODO] approved rounding rule; values are returned unrounded"
+    fx_source: "[TODO] approved FX rate source; synthetic rates used"
+
+  deposit_balance_sgd_thousand__nationality_as_residency:
+    description: >-
+      KNOWN WRONG variant kept as a negative test: it treats Singapore nationality as residency. Residency is not
+      nationality (brief section 6, "Main trap"; rules R2 and R2a). It must never match the expected figure.
+    known_wrong: true
+    unit: "S$'000"
+    expression: SUM(d.balance * fx.rate_to_sgd) / 1000
+    record_amount: d.balance * fx.rate_to_sgd / 1000
+    base_table: deposits d
+    joins:
+      - customers c ON c.customer_id = d.customer_id
+      - fx_rates fx ON fx.currency = d.currency AND fx.rate_date = d.report_date
+    dimensions:
+      report_date: d.report_date
+      deposit_type: d.deposit_type
+      counterparty_type: c.counterparty_type
+      residency: "CASE WHEN c.nationality = 'SG' THEN 'RESIDENT' ELSE 'NON_RESIDENT' END"
+      currency: d.currency
+      nationality: c.nationality
+    record_keys:
+      deposit: d.deposit_id
+      customer: c.customer_id
+    checks:
+      fx_rate_required: true
+      customer_required: true
+      residency_values: [RESIDENT, NON_RESIDENT]
+    status: draft
+    owner: TODO
+    version: 1
+    effective_date: "2024-07-01"
+    provenance: inferred
+    reviewed: false
+
+# Which filters each cell of a form means. Rows, columns and tables are read from the taxonomy of the cell
+# (taxonomy.parquet): rows by the Bk_Deposits dimension, columns by the XML element, tables by the Bk_Residency
+# and Bk_OtherCurrencies dimensions. So one entry covers all four tables of the form.
+cell_maps:
+  B2_2_I:
+    metric: deposit_balance_sgd_thousand
+    form: Appendix B2 Annex 2 Part I     # [MAS]
+    rows:                                # Bk_Deposits code -> deposit_type code in the bank data [EXAMPLE codes]
+      DemandDeposits: {deposit_type: DEMAND}
+      FixedDeposits: {deposit_type: FIXED}
+      SavingsDeposits: {deposit_type: SAVINGS}
+      SavingsWithCheckingFacility: {deposit_type: SAVINGS_CHECKING}
+      OtherDeposits: {deposit_type: OTHER}
+      Balances: {deposit_type: BALANCES}
+    columns:                             # XML element -> counterparty filters [EXAMPLE codes]
+      B2_2_I_NonBankFinancialInstitutions_Amount: {counterparty_type: NBFI}
+      B2_2_I_MonetaryAuthorityOfSingapore_Amount: {counterparty_type: MAS}
+      B2_2_I_SingaporeGovernment_Amount: {counterparty_type: SG_GOVERNMENT}
+      B2_2_I_Governments_Amount: {counterparty_type: GOVERNMENT}
+      B2_2_I_CentralBanksAndOffMonAuth_Amount: {counterparty_type: CENTRAL_BANK}
+      B2_2_I_PSE_Amount: {counterparty_type: PSE}
+      B2_2_I_NonFinCorps_Amount: {counterparty_type: NON_FIN_CORP}
+      B2_2_I_UnincorporatedEntsHeldByNatPersons_Amount: {counterparty_type: UNINCORPORATED_ENTERPRISE}
+      B2_2_I_NatPersons_Amount: {counterparty_type: NATURAL_PERSON}
+      # "of which" column: nationality is used here because the form asks for citizens, not for residency.
+      B2_2_I_NatPersons_WhichSingCitizens_Amount: {counterparty_type: NATURAL_PERSON, nationality: SG}
+      B2_2_I_NonProfInstServIndividsAndFamilies_Amount: {counterparty_type: NPISH}
+      B2_2_I_Other_Amount: {counterparty_type: OTHERS}
+      B2_2_I_PSE_WhichSingStatBoards_Amount: TODO   # [TODO] how the bank flags Singapore statutory boards
+    tables:
+      residency:                         # Bk_Residency code -> residency filter
+        SingaporeResident: {residency: RESIDENT}
+        NonResident: {residency: NON_RESIDENT}
+      currency:                          # Bk_OtherCurrencies code -> currency filter (null = every currency)
+        AllCurrencies: {currency: null}
+        SGD: {currency: SGD}
+    aliases:                             # readable internal IDs [EXAMPLE] (brief section 4)
+      "B2_A2_P1.RES.ALL.FIXED.NATURAL_PERSON": "B2_2_I!J9"

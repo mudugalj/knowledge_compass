@@ -4,6 +4,8 @@ import json
 import re
 from collections import Counter
 
+from . import tracing
+from .generation.prompt import cited_locations, numbered_evidence
 from .index_cache import digest, source_digest
 from .retrieval import STOP_WORDS
 
@@ -125,4 +127,54 @@ def respond(generator, question, rows, context, images, profile="document"):
         return excerpts(generator, question, rows)
     if profile == "writing":
         question = "Draft documentation from the approved evidence. Cite sources and identify gaps.\n" + question
-    return {"status": "generated", "claims": [], "answer": generator.answer(question, context, images)}
+    # The model cites short numbers; the answer carries the exact locations the app links to.
+    with tracing.span("prompt.build", "stage", passages=len(rows), images=len(images)) as step:
+        numbered, labels = numbered_evidence(rows)
+        step.set(chars=len(numbered or context), labels=list(labels))
+    with tracing.span("generate", "model", model=getattr(generator, "model", type(generator).__name__)) as step:
+        raw = generator.answer(question, numbered or context, images)
+        step.set(chars=len(raw))
+    with tracing.span("citations.map", "check") as step:
+        answer = cited_locations(raw, labels)
+        cited = sorted(set(re.findall(r"\bS(\d+)\b", raw)), key=int)
+        step.set(cited=[f"S{n}" for n in cited], unknown=[f"S{n}" for n in cited if f"S{n}" not in labels])
+    answer, removed = without_images(answer)
+    if removed:
+        tracing.note(images_removed=removed)
+    return {"status": "generated", "claims": [], "answer": answer}
+
+
+IMAGE = re.compile(r"!\[([^\]\n]*)\]\(([^)\s]*)[^)]*\)")
+
+
+def without_images(answer):
+    """A generated answer never carries a Markdown image: a browser would fetch its URL when the answer is shown,
+    which can leak data after a prompt injection. The alt text stays. Returns (answer, number removed)."""
+    count = 0
+
+    def replace(match):
+        nonlocal count
+        count += 1
+        return f"[image not shown{': ' + match[1].strip() if match[1].strip() else ''}]"
+    return IMAGE.sub(replace, str(answer)), count
+
+
+_CODE = re.compile(r"\b(?:[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+|[A-Z]{1,3}[0-9]{1,5})\b")  # B2_2_I, BU_0003, C29
+_NUMBER = re.compile(r"(?<![\w.,])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])")
+
+
+def _flat(text):
+    return re.sub(r"(?<=\d),(?=\d)", "", str(text)).casefold()
+
+
+def ungrounded(answer, evidence, question=""):
+    """Numbers and codes in an answer that appear nowhere in the evidence or the question.
+
+    A small model can drop a digit or swap one cell for its neighbour (C20 for C29) while the prose reads fine.
+    Report codes, cell addresses, rule ids, element names and multi-digit numbers must be copied, so each one is
+    checked against the text it should have been copied from. Citations are left out of the check."""
+    body = re.sub(r"\[[^\]\n]*\]", " ", answer or "")
+    haystack = _flat(" ".join([question] + [f"{r.get('text', '')} {r.get('parent_text') or ''} {r.get('location', '')}"
+                                            for r in evidence]))
+    found = [m for m in _CODE.findall(body) if not re.fullmatch(r"S\d+", m)] + [n for n in _NUMBER.findall(body) if len(_flat(n).replace(".", "")) >= 2]
+    return [value for value in dict.fromkeys(found) if _flat(value) not in haystack]

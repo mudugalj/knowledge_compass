@@ -189,3 +189,102 @@ cap the judge score in code, ask for grouped results, and define the term with a
 - Test `hierarchical` on a Markdown document with headings.
 - Try a different reranker, or one fine-tuned on your domain.
 - Add answer-quality scoring (judge model) to the comparison.
+
+## 10. Retrieval switches on MAS610: ablation, weights, combinations, model queries (2026-12-25)
+
+Test data: MAS610 (Notice, FAQ, Guidelines, Banking Act, reference workbook), `data/questions/mas610.json`. 33
+questions are scored; 29 are not (7 answered from database tables by SQL, 5 that should be refused, 17 without an
+expected source). Retrieval scores say nothing about the SQL questions. One question moves recall by **0.03**.
+Reports: `docs/experiments/2026-12-25-mas610-{ablation,weights,combos,llm,combos-llm}.md`; how to read them:
+`docs/experiments/README.md`.
+
+```mermaid
+flowchart LR
+    A[Ablation<br/>remove one signal] --> W[Weights<br/>move one weight]
+    W --> C[Combos<br/>add up the wins]
+    C --> L[Model queries<br/>HyDE, rewrite, decompose]
+    L --> R[Recommendation<br/>pending manager]
+```
+
+### 10a. What each signal contributes (recall@1 / recall@5 / MRR)
+
+| Setup | recall@1 | recall@5 | MRR | ms |
+| --- | --- | --- | --- | --- |
+| **Baseline** (dense + 0.35 BM25 + 0.75 acronym + 0.8 metadata) | **0.758** | 0.909 | **0.831** | 44 |
+| Without metadata | 0.515 | 0.909 | 0.683 | 40 |
+| Keywords only (no dense) | 0.576 | 0.758 | 0.656 | 40 |
+| Dense only | 0.606 | 0.970 | 0.733 | 38 |
+| Without BM25 | 0.727 | 0.970 | 0.816 | 38 |
+| Without acronym | 0.727 | 0.939 | 0.818 | 43 |
+| BM25 0.2 / 0.6 | 0.697 / 0.697 | 0.970 / 0.909 | 0.805 / 0.794 | 37 |
+| Acronym 0.4 / 1.2 | 0.758 / 0.758 | 0.909 / 0.909 | 0.835 / 0.831 | 38 |
+| Metadata 0.4 / 1.2 | 0.727 / 0.758 | 0.909 / 0.909 | 0.811 / 0.831 | 38 |
+| + rerank (bge-reranker-base) | 0.758 | 0.909 | 0.788 | 1498 |
+
+Lesson: metadata (period and document type agree) is the signal that puts the right passage first: without it,
+8 questions lose rank 1. Dense similarity is what finds things at all. The two keyword signals help rank 1 a little
+and cost questions at rank 5. Metadata above 0.8 changes nothing; below it hurts.
+
+### 10b. Combinations
+
+| Setup | recall@1 | recall@3 | recall@5 | recall@8 | MRR | missed at 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline | 0.758 | 0.879 | 0.909 | 0.970 | 0.831 | 09, 19, 38 |
+| **Dense + metadata** | 0.727 | 0.879 | **1.000** | **1.000** | 0.820 | none |
+| Dense + metadata + acronym | 0.727 | 0.879 | 0.970 | 0.970 | 0.816 | 09 |
+| Dense + metadata + BM25 0.2 + acronym 0.4 | 0.697 | 0.909 | 0.970 | 1.000 | 0.809 | 09 |
+| Baseline without diversity | 0.758 | 0.879 | 0.909 | 0.939 | 0.826 | 09, 19, 38 |
+
+Why the three baseline misses happen, read from the per-question ranks:
+
+- **mas610-09** ("What does the Banking Act say about the powers of MAS …"): the acronym `MAS` appears in nearly
+  every MAS610 chunk, so acronym match rewards the Notice and FAQ over the Banking Act. Remove acronym and the
+  Banking Act comes first; keep acronym and it is missed even without BM25.
+- **mas610-19** (reports for overseas branches but not foreign banks) and **mas610-38** (valuation or
+  classification in the Guidelines): BM25 rewards FAQ passages full of the same common words ("reports", "banks",
+  "Guidelines"). Without BM25 both move from rank 6 to rank 2.
+
+The cost is real too. Dense + metadata reorders 13 of 33 questions: four rise to rank 1 (09, 13, 14, 22) and five
+fall from rank 1 to rank 2–5 (18 "annexes under Appendix B1", 35 "According to the FAQ (3 Dec 2024)", 36 "December
+2024 FAQ compared with the 2020 Guidelines", 53 "validation rules across all B2 reports", 54 "B1 annexes by number of
+XML elements"). Those are the questions where an exact code or date (B1, B2, Dec 2024) is the best clue, which is
+what acronym and BM25 are for.
+
+Lesson: an acronym that is in every chunk is noise, and one that is in a few chunks is the best clue there is. The
+current acronym match cannot tell them apart; that is what costs mas610-09.
+
+### 10c. Model-written queries (Qwen3 8B, local)
+
+| Setup | recall@1 | recall@5 | MRR | ms / question |
+| --- | --- | --- | --- | --- |
+| Baseline | 0.758 | 0.909 | 0.831 | 44 |
+| + rewrite (keywords) | 0.545 | 0.909 | 0.703 | 2224 |
+| + rewrite (HyDE) | 0.758 | 0.939 | 0.830 | 1304 |
+| + decompose (model) | 0.758 | 0.909 | 0.830 | 580 |
+| Dense + metadata | 0.727 | 1.000 | 0.820 | 46 |
+| Dense + metadata + HyDE | 0.758 | 0.970 | 0.828 | 1308 |
+
+No errors in any run. Lesson: the old decision to search with the user's own words holds. A keyword rewrite adds
+generic words that match many passages and pushes 7 questions off rank 1. HyDE gains 19 and 38 but loses 15: one
+question net, at 30 times the cost, and nothing on top of dense + metadata. Model decomposition almost always
+returns the question unchanged here (these questions ask one thing each).
+
+### 10d. Recommendation for the defaults (pending the manager's decision; nothing changed)
+
+1. **Lower BM25 from 0.35 to 0** (env `RAG_W_LEXICAL=0`). Evidence: "without BM25" gains 19 and 38 at k = 5 and
+   loses none (recall@5 0.909 → 0.970); it costs one question at rank 1 (0.758 → 0.727). The app hands 5 or 8
+   passages to the model, so recall@5 is the number that decides whether an answer is possible. BM25 0.2 is the
+   cautious alternative (same recall@5, recall@3 0.909, recall@1 0.697).
+2. **Keep acronym at 0.75 for now, and make it rarity-weighted next** (an IDF factor so `MAS`, in nearly every
+   chunk, counts almost nothing while `B2` counts fully). Evidence: dropping acronym entirely fixes 09 but moves
+   five code-heavy questions off rank 1; the fault is the common acronym, not the signal. Re-run `combos` after.
+3. **Do not yet make dense + metadata the default**, although it is the only combination with recall@5 = 1.000.
+   Its gain over "without BM25" is one question (09, noise level), it reorders 13 of 33 questions, and on Biochem
+   (section 5a) BM25 0.35 beat no keywords (recall@3 0.89 vs 0.86). If the manager wants one change for MAS610 only,
+   dense + metadata per dataset is defensible; as a global default it needs a second question set first.
+4. **Keep metadata at 0.8, reranker off, rewrite and decomposition off, diversity on.** Metadata 1.2 is identical,
+   0.4 worse; the reranker lowers recall@3 (0.879 → 0.758) and adds 1.5 s; model queries add 0.6–2.2 s for no
+   reliable gain; diversity costs nothing at k ≤ 5 and helps at k = 8.
+
+Caveats: 33 questions, all differences one to three questions; one dataset; questions not written by the user;
+retrieval only, not answer quality; SQL-answered questions are not scored.

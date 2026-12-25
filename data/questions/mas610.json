@@ -15,7 +15,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -34,7 +36,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -53,7 +57,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -72,7 +78,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -91,7 +99,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -110,7 +120,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -129,7 +141,9 @@
       "any_of": [
        "MAS Notice 610_2024.pdf",
        "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
-       "Frequently Asked Questions 3 Dec 2024.pdf"
+       "Guidelines_MAS610_1003_18_Aug_2020.md",
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
       ]
      }
     ]
@@ -617,7 +631,10 @@
    "expected_output": {
     "sources": [
      {
-      "document": "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf"
+      "any_of": [
+       "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
+       "Guidelines_MAS610_1003_18_Aug_2020.md"
+      ]
      }
     ]
    }
@@ -632,7 +649,10 @@
    "expected_output": {
     "sources": [
      {
-      "document": "Frequently Asked Questions 3 Dec 2024.pdf"
+      "any_of": [
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
+      ]
      }
     ]
    }
@@ -647,7 +667,10 @@
    "expected_output": {
     "sources": [
      {
-      "document": "Frequently Asked Questions 3 Dec 2024.pdf"
+      "any_of": [
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
+      ]
      }
     ]
    }
@@ -662,7 +685,10 @@
    "expected_output": {
     "sources": [
      {
-      "document": "Frequently Asked Questions 3 Dec 2024.pdf"
+      "any_of": [
+       "Frequently Asked Questions 3 Dec 2024.pdf",
+       "FAQ_MAS610_1003_3_Dec_2024.md"
+      ]
      }
     ]
    }
@@ -677,7 +703,10 @@
    "expected_output": {
     "sources": [
      {
-      "document": "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf"
+      "any_of": [
+       "Guidelines for Notice 610 and 1003 dated 18 Aug 2020.pdf",
+       "Guidelines_MAS610_1003_18_Aug_2020.md"
+      ]
      }
     ]
    }

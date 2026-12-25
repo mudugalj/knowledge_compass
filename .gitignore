@@ -10,3 +10,10 @@ __pycache__/
 
 # Specific lineage assets: real queries, loaded locally, never committed
 data/lineage/
+
+# Web app: installed packages and build output (rebuild with npm install / npm run build)
+web/node_modules/
+web/dist/
+
+# macOS folder metadata
+.DS_Store

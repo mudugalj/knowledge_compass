@@ -1,6 +1,5 @@
 """The specification: facts come from code, and uncited narrative is reported."""
 
-from pathlib import Path
 import unittest
 from unittest.mock import patch
 

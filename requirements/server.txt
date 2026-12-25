@@ -1,0 +1,4 @@
+# FastAPI backend for the React app (server/). uvicorn and starlette come with chromadb.
+fastapi==0.168.4
+# fastapi.testclient (tests/test_server.py)
+httpx==0.29.0

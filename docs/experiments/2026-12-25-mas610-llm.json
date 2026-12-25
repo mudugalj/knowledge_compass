@@ -1,0 +1,1841 @@
+{
+  "dataset": "mas610",
+  "questions": "data/questions/mas610.json",
+  "preset": "llm",
+  "date": "2026-12-25",
+  "k": [
+    1,
+    3,
+    5,
+    8
+  ],
+  "scored": 33,
+  "not_scored": [
+    {
+      "id": "mas610-20",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-21",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-23",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-24",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-26",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-27",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-29",
+      "reason": "database tables only"
+    },
+    {
+      "id": "mas610-32",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-39",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-40",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-41",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-42",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-43",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-44",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-45",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-46",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-55",
+      "reason": "should be refused"
+    },
+    {
+      "id": "mas610-56",
+      "reason": "should be refused"
+    },
+    {
+      "id": "mas610-57",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-58",
+      "reason": "should be refused"
+    },
+    {
+      "id": "mas610-59",
+      "reason": "should be refused"
+    },
+    {
+      "id": "mas610-60",
+      "reason": "should be refused"
+    },
+    {
+      "id": "mas610-61",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-62",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-63",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-64",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-65",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-66",
+      "reason": "no expected source"
+    },
+    {
+      "id": "mas610-67",
+      "reason": "no expected source"
+    }
+  ],
+  "combinations": [
+    {
+      "name": "baseline (all on today)",
+      "settings": {
+        "dense": true,
+        "lexical": 0.35,
+        "acronym": 0.75,
+        "metadata": 0.8,
+        "rerank": "",
+        "diversify": true,
+        "supersede": true,
+        "decompose": "off",
+        "rewrite": "off"
+      },
+      "label": "baseline",
+      "recall@1": 0.758,
+      "recall@3": 0.879,
+      "recall@5": 0.909,
+      "recall@8": 0.97,
+      "mrr": 0.831,
+      "ms": 44.3,
+      "misses": [
+        "mas610-09"
+      ],
+      "misses_at_5": [
+        "mas610-09",
+        "mas610-19",
+        "mas610-38"
+      ],
+      "per_question": [
+        {
+          "id": "mas610-01",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 253.75204198644497,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=256",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-02",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 36.47837499738671,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=118"
+          ]
+        },
+        {
+          "id": "mas610-03",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 44.38695899443701,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2"
+          ]
+        },
+        {
+          "id": "mas610-04",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 42.235500004608184,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-05",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 36.41512501053512,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2752",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2542"
+          ]
+        },
+        {
+          "id": "mas610-06",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 36.042084015207365,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=24"
+          ]
+        },
+        {
+          "id": "mas610-07",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.50308401463553,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-08",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.33916699234396,
+          "top": [
+            "notices_announcements/Banking Act 1970.pdf::page=68",
+            "notices_announcements/Banking Act 1970.pdf::page=12",
+            "notices_announcements/Banking Act 1970.pdf::page=25"
+          ]
+        },
+        {
+          "id": "mas610-09",
+          "all_at": null,
+          "first_at": null,
+          "error": "",
+          "ms": 41.31891700671986,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2046"
+          ]
+        },
+        {
+          "id": "mas610-10",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.35595801076852,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-11",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 34.62175000458956,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=50-51",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=46-47"
+          ]
+        },
+        {
+          "id": "mas610-12",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.27529101120308,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-13",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 41.13704198971391,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-14",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 34.95333399041556,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=36-37",
+            "reference/glossary.md::line=59"
+          ]
+        },
+        {
+          "id": "mas610-15",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 36.053333984455094,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=59",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46"
+          ]
+        },
+        {
+          "id": "mas610-16",
+          "all_at": 4,
+          "first_at": 4,
+          "error": "",
+          "ms": 36.60675001447089,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=5",
+            "reference/glossary.md::line=59"
+          ]
+        },
+        {
+          "id": "mas610-17",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 37.323374999687076,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-18",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 36.21575000579469,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-19",
+          "all_at": 6,
+          "first_at": 6,
+          "error": "",
+          "ms": 36.022291984409094,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=58",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1518",
+            "reference/glossary.md::line=19"
+          ]
+        },
+        {
+          "id": "mas610-22",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 35.56158300489187,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=14-15",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67"
+          ]
+        },
+        {
+          "id": "mas610-25",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.6250420154538,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=38-38"
+          ]
+        },
+        {
+          "id": "mas610-28",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.96020897384733,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-30",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 36.29683400504291,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=64-65"
+          ]
+        },
+        {
+          "id": "mas610-31",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.7572499779053,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/glossary.md::line=5",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=128"
+          ]
+        },
+        {
+          "id": "mas610-33",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 35.48137500183657,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46"
+          ]
+        },
+        {
+          "id": "mas610-34",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 42.70137500134297,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=329"
+          ]
+        },
+        {
+          "id": "mas610-35",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 43.15912499441765,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2712",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2332"
+          ]
+        },
+        {
+          "id": "mas610-36",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 44.210666994331405,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1760",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2744"
+          ]
+        },
+        {
+          "id": "mas610-37",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 37.18479201779701,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1526",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=506",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2522"
+          ]
+        },
+        {
+          "id": "mas610-38",
+          "all_at": 6,
+          "first_at": 6,
+          "error": "",
+          "ms": 43.11975001473911,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2030",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1262",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2266"
+          ]
+        },
+        {
+          "id": "mas610-52",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 37.006208003731444,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=48-48",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72"
+          ]
+        },
+        {
+          "id": "mas610-53",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 37.173832999542356,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=12-21",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72"
+          ]
+        },
+        {
+          "id": "mas610-54",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 37.359458015998825,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/glossary.md::line=19"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "+ rewrite (keywords)",
+      "settings": {
+        "dense": true,
+        "lexical": 0.35,
+        "acronym": 0.75,
+        "metadata": 0.8,
+        "rerank": "",
+        "diversify": true,
+        "supersede": true,
+        "decompose": "off",
+        "rewrite": "llm"
+      },
+      "label": "rewrite=llm",
+      "recall@1": 0.545,
+      "recall@3": 0.879,
+      "recall@5": 0.909,
+      "recall@8": 0.939,
+      "mrr": 0.703,
+      "ms": 2224.2,
+      "misses": [
+        "mas610-09",
+        "mas610-38"
+      ],
+      "misses_at_5": [
+        "mas610-09",
+        "mas610-19",
+        "mas610-38"
+      ],
+      "per_question": [
+        {
+          "id": "mas610-01",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1076.8327080004383,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=52",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=148"
+          ]
+        },
+        {
+          "id": "mas610-02",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1311.7797499871813,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=52",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=468",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=202"
+          ]
+        },
+        {
+          "id": "mas610-03",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 825.974291015882,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2"
+          ]
+        },
+        {
+          "id": "mas610-04",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1781.861832976574,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-05",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 938.7904590112157,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=63-63",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=77-78",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=746"
+          ]
+        },
+        {
+          "id": "mas610-06",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 780.9887500188779,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=112",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "reference/glossary.md::line=5"
+          ]
+        },
+        {
+          "id": "mas610-07",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 2039.817833021516,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=567",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-08",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1199.793417006731,
+          "top": [
+            "notices_announcements/Banking Act 1970.pdf::page=114",
+            "notices_announcements/Banking Act 1970.pdf::page=161",
+            "notices_announcements/Banking Act 1970.pdf::page=25"
+          ]
+        },
+        {
+          "id": "mas610-09",
+          "all_at": null,
+          "first_at": null,
+          "error": "",
+          "ms": 499.441708001541,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-10",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 825.4509579855949,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-11",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 823.730333999265,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=964",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82"
+          ]
+        },
+        {
+          "id": "mas610-12",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 659.3512499821372,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=10-11",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82"
+          ]
+        },
+        {
+          "id": "mas610-13",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 891.7306250077672,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-14",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 14671.656334016006,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=36-37",
+            "reference/glossary.md::line=59"
+          ]
+        },
+        {
+          "id": "mas610-15",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1086.6180840239394,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=964",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=35-35",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5"
+          ]
+        },
+        {
+          "id": "mas610-16",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 835.3671660006512,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82"
+          ]
+        },
+        {
+          "id": "mas610-17",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1079.2522080009803,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-18",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1324.1759579977952,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-19",
+          "all_at": 6,
+          "first_at": 6,
+          "error": "",
+          "ms": 22518.572959001176,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=262",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=58",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1518"
+          ]
+        },
+        {
+          "id": "mas610-22",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1171.112500014715,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=14-15",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67"
+          ]
+        },
+        {
+          "id": "mas610-25",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 3022.2723329789005,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=38-38"
+          ]
+        },
+        {
+          "id": "mas610-28",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 826.6895830165595,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82"
+          ]
+        },
+        {
+          "id": "mas610-30",
+          "all_at": 5,
+          "first_at": 5,
+          "error": "",
+          "ms": 745.5293749808334,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2"
+          ]
+        },
+        {
+          "id": "mas610-31",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1447.186834004242,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=74"
+          ]
+        },
+        {
+          "id": "mas610-33",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 4284.63408301468,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46"
+          ]
+        },
+        {
+          "id": "mas610-34",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 735.1470419962425,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=196"
+          ]
+        },
+        {
+          "id": "mas610-35",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 852.5077079830226,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1318",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2744"
+          ]
+        },
+        {
+          "id": "mas610-36",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 599.5605000061914,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2834",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1446"
+          ]
+        },
+        {
+          "id": "mas610-37",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1362.6307910017204,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=964",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=778",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=642"
+          ]
+        },
+        {
+          "id": "mas610-38",
+          "all_at": null,
+          "first_at": null,
+          "error": "",
+          "ms": 652.01045901631,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=35-35",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67"
+          ]
+        },
+        {
+          "id": "mas610-52",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 659.3879589927383,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=77-78",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=35-35"
+          ]
+        },
+        {
+          "id": "mas610-53",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1413.5679999890272,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=12-21",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=81-82",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=10-11"
+          ]
+        },
+        {
+          "id": "mas610-54",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 453.68945799418725,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "+ rewrite (HyDE)",
+      "settings": {
+        "dense": true,
+        "lexical": 0.35,
+        "acronym": 0.75,
+        "metadata": 0.8,
+        "rerank": "",
+        "diversify": true,
+        "supersede": true,
+        "decompose": "off",
+        "rewrite": "hyde"
+      },
+      "label": "rewrite=hyde",
+      "recall@1": 0.758,
+      "recall@3": 0.879,
+      "recall@5": 0.939,
+      "recall@8": 0.97,
+      "mrr": 0.83,
+      "ms": 1304.0,
+      "misses": [
+        "mas610-09"
+      ],
+      "misses_at_5": [
+        "mas610-09",
+        "mas610-15"
+      ],
+      "per_question": [
+        {
+          "id": "mas610-01",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1428.138499992201,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=196",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=36",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1"
+          ]
+        },
+        {
+          "id": "mas610-02",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1194.1489170130808,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=468",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=36"
+          ]
+        },
+        {
+          "id": "mas610-03",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1256.4876250107773,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2"
+          ]
+        },
+        {
+          "id": "mas610-04",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1166.3235829910263,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1"
+          ]
+        },
+        {
+          "id": "mas610-05",
+          "all_at": 5,
+          "first_at": 5,
+          "error": "",
+          "ms": 1270.3068749979138,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=37-37",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=38-38",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31"
+          ]
+        },
+        {
+          "id": "mas610-06",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1229.8859580187127,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=76",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=28-28"
+          ]
+        },
+        {
+          "id": "mas610-07",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1173.4429170028307,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=250"
+          ]
+        },
+        {
+          "id": "mas610-08",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1794.1998750029597,
+          "top": [
+            "notices_announcements/Banking Act 1970.pdf::page=114",
+            "notices_announcements/Banking Act 1970.pdf::page=161",
+            "notices_announcements/Banking Act 1970.pdf::page=24"
+          ]
+        },
+        {
+          "id": "mas610-09",
+          "all_at": null,
+          "first_at": null,
+          "error": "",
+          "ms": 1527.5629170064349,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1238"
+          ]
+        },
+        {
+          "id": "mas610-10",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1012.8432910132688,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-11",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1279.2669999762438,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=18-19",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-12",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1100.1097910047974,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-13",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1059.8687079909723,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=28-29",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9"
+          ]
+        },
+        {
+          "id": "mas610-14",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1406.0455409926362,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=64-65",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-15",
+          "all_at": 6,
+          "first_at": 6,
+          "error": "",
+          "ms": 1138.2225420093164,
+          "top": [
+            "notices_announcements/Banking Act 1970.pdf::page=58",
+            "notices_announcements/Banking Act 1970.pdf::page=58",
+            "notices_announcements/Banking Act 1970.pdf::page=165"
+          ]
+        },
+        {
+          "id": "mas610-16",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1099.4223750021774,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=36-36",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-17",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1316.367250023177,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-18",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1374.8446670069825,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-19",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1508.536165987607,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=14-15",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=74-75",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9"
+          ]
+        },
+        {
+          "id": "mas610-22",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1102.8575829986949,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=14-15",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67"
+          ]
+        },
+        {
+          "id": "mas610-25",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1088.3842080074828,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=41-41",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61"
+          ]
+        },
+        {
+          "id": "mas610-28",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1297.3649579798803,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-30",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 1599.7014169988688,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=50",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-31",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 1290.1027920015622,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=418",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "notices_announcements/Banking Act 1970.pdf::page=126"
+          ]
+        },
+        {
+          "id": "mas610-33",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1483.4920830035117,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2782",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1154"
+          ]
+        },
+        {
+          "id": "mas610-34",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1626.6558330098633,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=347",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=353"
+          ]
+        },
+        {
+          "id": "mas610-35",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1626.886917016236,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=642",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2372",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890"
+          ]
+        },
+        {
+          "id": "mas610-36",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1389.147750014672,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2744",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1760"
+          ]
+        },
+        {
+          "id": "mas610-37",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1043.9674999797717,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2230",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=262",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2566"
+          ]
+        },
+        {
+          "id": "mas610-38",
+          "all_at": 5,
+          "first_at": 5,
+          "error": "",
+          "ms": 1354.193542007124,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2030",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2266",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1262"
+          ]
+        },
+        {
+          "id": "mas610-52",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1115.2297919907141,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=48-48",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72"
+          ]
+        },
+        {
+          "id": "mas610-53",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1116.4222079969477,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=12-21",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=74-75"
+          ]
+        },
+        {
+          "id": "mas610-54",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1561.055457976181,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/glossary.md::line=19"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "+ decompose (model)",
+      "settings": {
+        "dense": true,
+        "lexical": 0.35,
+        "acronym": 0.75,
+        "metadata": 0.8,
+        "rerank": "",
+        "diversify": true,
+        "supersede": true,
+        "decompose": "llm",
+        "rewrite": "off"
+      },
+      "label": "decompose=llm",
+      "recall@1": 0.758,
+      "recall@3": 0.879,
+      "recall@5": 0.909,
+      "recall@8": 0.97,
+      "mrr": 0.83,
+      "ms": 579.5,
+      "misses": [
+        "mas610-09"
+      ],
+      "misses_at_5": [
+        "mas610-09",
+        "mas610-19",
+        "mas610-38"
+      ],
+      "per_question": [
+        {
+          "id": "mas610-01",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 309.25474999821745,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=256",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-02",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1002.0136670209467,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=52",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-03",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 500.046332977945,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2"
+          ]
+        },
+        {
+          "id": "mas610-04",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 440.1592499925755,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=2",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-05",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 813.6280000035185,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2752",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2542"
+          ]
+        },
+        {
+          "id": "mas610-06",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 327.95000000623986,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=24"
+          ]
+        },
+        {
+          "id": "mas610-07",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 679.3069170089439,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=300",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/MAS Notice 610_2024.pdf::page=3"
+          ]
+        },
+        {
+          "id": "mas610-08",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1245.7157089957036,
+          "top": [
+            "notices_announcements/Banking Act 1970.pdf::page=27",
+            "notices_announcements/Banking Act 1970.pdf::page=21",
+            "notices_announcements/Banking Act 1970.pdf::page=58"
+          ]
+        },
+        {
+          "id": "mas610-09",
+          "all_at": null,
+          "first_at": null,
+          "error": "",
+          "ms": 882.8967500012368,
+          "top": [
+            "notices_announcements/MAS Notice 610_2024.pdf::page=1",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2046"
+          ]
+        },
+        {
+          "id": "mas610-10",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 197.91629200335592,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-11",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 280.968999984907,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=50-51",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=46-47"
+          ]
+        },
+        {
+          "id": "mas610-12",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 390.8978750114329,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-13",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 439.8337909951806,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-14",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 299.5374169840943,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=36-37",
+            "reference/glossary.md::line=59"
+          ]
+        },
+        {
+          "id": "mas610-15",
+          "all_at": 3,
+          "first_at": 3,
+          "error": "",
+          "ms": 194.95045801158994,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=59",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46"
+          ]
+        },
+        {
+          "id": "mas610-16",
+          "all_at": 4,
+          "first_at": 4,
+          "error": "",
+          "ms": 215.00591601943597,
+          "top": [
+            "reference/glossary.md::line=19",
+            "reference/glossary.md::line=5",
+            "reference/glossary.md::line=59"
+          ]
+        },
+        {
+          "id": "mas610-17",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 364.58441699505784,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=8-9",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7"
+          ]
+        },
+        {
+          "id": "mas610-18",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 304.7248750226572,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83"
+          ]
+        },
+        {
+          "id": "mas610-19",
+          "all_at": 7,
+          "first_at": 7,
+          "error": "",
+          "ms": 770.0041670177598,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=58",
+            "reference/glossary.md::line=19",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1518"
+          ]
+        },
+        {
+          "id": "mas610-22",
+          "all_at": 2,
+          "first_at": 2,
+          "error": "",
+          "ms": 394.7413750283886,
+          "top": [
+            "reference/glossary.md::line=5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=14-15",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=66-67"
+          ]
+        },
+        {
+          "id": "mas610-25",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 456.8006250192411,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=38-38"
+          ]
+        },
+        {
+          "id": "mas610-28",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 356.3382910215296,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=2-3"
+          ]
+        },
+        {
+          "id": "mas610-30",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 452.87275000009686,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=6-7",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=278",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=64-65"
+          ]
+        },
+        {
+          "id": "mas610-31",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 968.7052909866907,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=38-38",
+            "reference/glossary.md::line=5"
+          ]
+        },
+        {
+          "id": "mas610-33",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 296.3094160077162,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=31-31",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=61-61",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46"
+          ]
+        },
+        {
+          "id": "mas610-34",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1592.2415420063771,
+          "top": [
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=294",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=142",
+            "notices_announcements/Guidelines_MAS610_1003_18_Aug_2020.md::line=329"
+          ]
+        },
+        {
+          "id": "mas610-35",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 521.6588329931255,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2712",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2332"
+          ]
+        },
+        {
+          "id": "mas610-36",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1252.3199999995995,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2890",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2744",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1760"
+          ]
+        },
+        {
+          "id": "mas610-37",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 1075.4986669926438,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1526",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=506",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1534"
+          ]
+        },
+        {
+          "id": "mas610-38",
+          "all_at": 6,
+          "first_at": 6,
+          "error": "",
+          "ms": 1029.0639160084538,
+          "top": [
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2030",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=1262",
+            "notices_announcements/FAQ_MAS610_1003_3_Dec_2024.md::line=2266"
+          ]
+        },
+        {
+          "id": "mas610-52",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 319.5459170092363,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=46-46",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=48-48",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72"
+          ]
+        },
+        {
+          "id": "mas610-53",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 392.93954099412076,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=12-21",
+            "reference/glossary.md::line=19",
+            "reference/mas610_reference.xlsx (rows)::sheet=xsd_types;rows=72-72"
+          ]
+        },
+        {
+          "id": "mas610-54",
+          "all_at": 1,
+          "first_at": 1,
+          "error": "",
+          "ms": 355.1359160046559,
+          "top": [
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=4-5",
+            "reference/mas610_reference.xlsx (rows)::sheet=report_overview;rows=83-83",
+            "reference/glossary.md::line=19"
+          ]
+        }
+      ]
+    }
+  ]
+}

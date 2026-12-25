@@ -8,7 +8,7 @@ from ..bigdata.store import connect
 from .sqltree import analyse
 
 MAX_LIST = 25
-LEVELS = ("L4", "L3", "L2", "L1", "L0")  # report first, staging mart last
+LEVELS = ("L4", "L3", "L2", "L1", "L0")  # report, aggregation, mapping, staging, source
 FILTER_ON = ("product_family", "currency", "col_code", "country", "row_code")
 
 
@@ -37,8 +37,8 @@ def summed(levels: list[dict]) -> list[tuple[str, str]]:
     """What each level adds up, read from the parsed SQL so a difference is never left to the model."""
     columns = []
     for item in levels:
-        inside = [m.group(1) for out in item["analysis"].get("outputs", [])
-                  if (m := re.search(r"(?i)\bsum\((.*)\)", out.rsplit(" AS ", 1)[0]))]
+        inside = [m.group(1) for out in item["analysis"].get("outputs", [])  # innermost brackets: ROUND(SUM(x) / 1000)
+                  if (m := re.search(r"(?i)\bsum\(((?:[^()]|\([^()]*\))*)\)", out.rsplit(" AS ", 1)[0]))]
         if inside:
             what = ", ".join(re.sub(r"\b[A-Za-z_]\w*\.", "", x) for x in inside)
             columns.append((item["level"], what))
@@ -66,6 +66,9 @@ def trace(question: str, data: dict, synonyms: dict | None = None, order=LEVELS)
     """`{"kind": "trace"|"choose"|"none", …}`; every step is listed so the person can see how the cell was found."""
     cells = data["lineage_cells"]
     cell_id = named_cell(question, (c["cell_id"] for c in cells))
+    if not cell_id:  # the template reference, e.g. B2_2_I!J9, where the file carries one
+        refs = {c["cell_ref"]: c["cell_id"] for c in cells if c.get("cell_ref")}
+        cell_id = refs.get(named_cell(question, refs) or "")
     steps = []
     if cell_id:
         matches = [c for c in cells if c["cell_id"] == cell_id]

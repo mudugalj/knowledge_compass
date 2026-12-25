@@ -36,7 +36,7 @@ class CellLookup(unittest.TestCase):
 
     def test_another_dataset_adds_its_own_logic(self):
         text = self.text("explain B1!C8")
-        self.assertIn("From bank/logic: system_field: GL.cash_bal; rule: Sum of till and vault", text)
+        self.assertIn("From bank/logic:\n  - system_field: GL.cash_bal\n  - rule: Sum of till and vault", text)
         self.assertIn("From rules/formulas", text)
 
     def test_report_is_asked_for_when_ambiguous(self):

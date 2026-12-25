@@ -1,4 +1,4 @@
-"""Show a cell trace: how the cell was found, the flow from report to staging mart, and each level's SQL."""
+"""Show a cell trace: how the cell was found, the flow from report to source, and each level's SQL."""
 
 from html import escape
 
@@ -82,4 +82,4 @@ def show_trace(result):
                 with st.expander("Full SQL", expanded=not a["ok"]):
                     st.code(item["sql"], language="sql", wrap_lines=True)
         st.caption("Read from the SQL text; the queries were not run, so equal results across levels are not checked. "
-                   f"Order shown: {' → '.join(i['level'] for i in result['levels'])} (report to staging mart).")
+                   f"Order shown: {' → '.join(i['level'] for i in result['levels'])} (report to source).")

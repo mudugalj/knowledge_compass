@@ -107,3 +107,55 @@ class FinetuneData(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnExamples(unittest.TestCase):
+    """finetune/my_examples/*.jsonl: read, checked, and turned into the same candidates as the built-in families."""
+
+    def write(self, folder, lines):
+        (folder / "mine.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_sample_file_reads(self):
+        import tempfile
+        from finetune.build_data import own_examples
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "sample.jsonl").write_text((ROOT / "finetune/my_examples_sample.jsonl").read_text())
+            items = own_examples(folder)
+        self.assertEqual(len(items), 3)
+        self.assertEqual({i["meta"]["family"] for i in items}, {"own"})
+        self.assertTrue(items[2]["meta"]["negative"])
+        self.assertEqual(items[0]["rows"][0]["location"].split(" · ")[0], "FAQ_MAS610_1003_3_Dec_2024.md")
+
+    def test_bad_lines_name_the_file_and_line(self):
+        import tempfile
+        from finetune.build_data import own_examples
+        good = json.dumps({"question": "q", "evidence": [{"source": "s", "text": "t"}], "answer": "a [S1]"})
+        for bad in ("{not json", json.dumps({"question": "q", "answer": "a"}),
+                    json.dumps({"question": "q", "evidence": [{"source": "s", "text": "t"}], "answer": "a",
+                                "split": "dev"})):
+            with tempfile.TemporaryDirectory() as tmp, self.subTest(bad=bad):
+                self.write(Path(tmp), [good, bad])
+                with self.assertRaisesRegex(ValueError, "mine.jsonl line 2"):
+                    own_examples(Path(tmp))
+
+    def test_missing_folder_is_empty(self):
+        from finetune.build_data import own_examples
+        self.assertEqual(own_examples(ROOT / "finetune/no_such_folder"), [])
+
+
+class Settings(unittest.TestCase):
+    def test_run_name_is_checked_and_paths_follow_it(self):
+        import os
+        from unittest import mock
+        from finetune import settings
+        with mock.patch.dict(os.environ, {"FT_RUN": "run4", "FT_ADAPTERS": "/x/adapters"}):
+            self.assertEqual(settings.adapter(), Path("/x/adapters/mas610-run4"))
+            self.assertEqual(settings.data_dir(), ROOT / "finetune/data/run4")
+            self.assertEqual(settings.reports_dir(), ROOT / "finetune/reports/run4")
+        with mock.patch.dict(os.environ, {"FT_RUN": "../etc"}):
+            with self.assertRaises(ValueError):
+                settings.run()
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FT_RUN", None)
+            self.assertEqual(settings.reports_dir(), ROOT / "finetune/reports")

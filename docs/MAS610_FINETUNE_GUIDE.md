@@ -34,11 +34,22 @@ To make the base model folder from Hugging Face (downloads about 8 GB, then writ
 python -m mlx_lm convert --hf-path Qwen/Qwen3-4B -q --mlx-path <models>/Qwen3-4B-4bit
 ```
 
-**Paths are absolute in three files.** Change them on a new machine:
+**Paths and the run name are settings, not code.** Set them in the shell; nothing needs editing:
 
-- `finetune/configs/run3.yaml`: `model`, `data`, `adapter_path`
-- `finetune/train.sh`: `PY`, `OUT`
-- `finetune/evaluate.py`: `BASE`, `ADAPTERS`
+| Setting | Default | Used for |
+| --- | --- | --- |
+| `FT_RUN` | `run3` | The run's name. Data `finetune/data/<run>`, adapter `<FT_ADAPTERS>/mas610-<run>`, reports `finetune/reports/<run>/` (run3's stay in `finetune/reports/`) |
+| `FT_BASE` | `~/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit` | The MLX base model folder |
+| `FT_ADAPTERS` | `~/Documents/ChatGPT/LLM_FineTuning/adapters` | The folder holding one sub-folder per run |
+| `FT_CONFIG` | `finetune/configs/run3.yaml` | Training settings (section 3) |
+
+```bash
+export FT_RUN=run4 FT_BASE=/models/Qwen3-4B-4bit FT_ADAPTERS=/models/adapters
+python -m finetune.settings          # prints what the run will read and write
+```
+
+`train.sh` passes the base model, data and adapter folder to `mlx_lm` on the command line, so they replace the
+paths written in the config file. The defaults reproduce the pilot.
 
 ## 2. Build the training data
 
@@ -81,13 +92,15 @@ accumulation, change the decay steps to match.
 ## 4. Train
 
 ```bash
-caffeinate -i bash finetune/train.sh       # refuses to overwrite an existing adapter folder
+FT_RUN=run4 caffeinate -i bash finetune/train.sh   # refuses to overwrite a trained adapter
 ```
+
+It also stops, with a message, if the base model folder or the run's training data is missing.
 
 Keep the Mac **awake, open, on mains power and cool**. In the pilot the Mac slept, and a "thermal emergency" in
 dark wake paused training for about 40 minutes. `caffeinate -i` stops idle sleep, but not lid-close sleep.
 
-What to watch in `finetune/reports/run3_training.log`, and in `run3_loss.md` (written at the end):
+What to watch in `<reports>/<run>_training.log`, and in `<run>_loss.md` (written at the end):
 
 - **Validation loss going down:** good.
 - **Training loss far below validation loss, and validation flat or rising:** memorising. Stop, or take an earlier
@@ -115,6 +128,10 @@ python -m finetune.evaluate retrieve                         # once: the app's e
 python -m finetune.evaluate app --adapters base run2 run3    # answers on that same evidence, scored
 python -m finetune.evaluate report                           # finetune/reports/run3_eval.md
 ```
+
+For a new run, set `FT_RUN` first: the test split is then the run's own data, results go to its reports folder, and
+`--adapters` accepts `base` plus every trained run in `FT_ADAPTERS`, e.g. `--adapters base run3 run4`. The app's
+evidence (`retrieve`) is shared by all runs, so it only needs to be fetched once.
 
 - `base` is the 4B model with no adapter: the baseline every adapter must beat.
 - `retrieve` loads the embedding model and Qwen3 8B, the SQL writer. Run it when nothing else is using the GPU.
@@ -173,10 +190,122 @@ python -m mlx_lm fuse --model <models>/Qwen3-4B-4bit --adapter-path <adapters>/m
 
 ## 10. Checklist for the next run
 
-- [ ] New adapter folder name (`mas610-run4`); paths updated in the three files.
-- [ ] `build_data` run; leakage and data-stats reports read.
+- [ ] New run name (`FT_RUN=run4`); `FT_BASE` and `FT_ADAPTERS` set; `python -m finetune.settings` checked.
+- [ ] Own examples (if any) in `finetune/my_examples/`; `build_data` run; no rejected examples left; leakage and
+      data-stats reports read.
 - [ ] Warm-up plus decay steps equal `iters` ÷ `grad_accumulation_steps`.
 - [ ] Mac awake, cool and on power, or run on a dedicated machine.
 - [ ] Best-validation checkpoint adopted.
 - [ ] `app` evaluation against the current adapter and the base model.
 - [ ] Registered in `models.json`, tested in the chat with U1–U8, results added to the run's report.
+
+## 11. Fine-tune on your own
+
+For someone training their own adapter without changing code. Read sections 0 and 1 first: a fine-tune teaches the
+model **how to answer** (cite, copy numbers, refuse when the evidence is missing). Facts come from the documents,
+tables and knowledge layer at question time, never from training.
+
+**Step 1. Set up (once).** An Apple Silicon Mac, the project installed, `mlx-lm` installed, the base model folder
+made (section 1), and the MAS610 dataset built in the app (`.rag/`), because the training passages are taken from
+its index.
+
+**Step 2. Choose a run name and folders.**
+
+```bash
+cd ~/Documents/knowledge_compass && source .venv/bin/activate
+export FT_RUN=run4 FT_BASE=<models>/Qwen3-4B-4bit FT_ADAPTERS=<adapters>
+python -m finetune.settings
+```
+
+Use a new name for every run. Existing adapters are never overwritten.
+
+**Step 3. Add your own examples (optional).** Put one or more `.jsonl` files in `finetune/my_examples/`, one example
+per line. Start from [finetune/my_examples_sample.jsonl](../finetune/my_examples_sample.jsonl):
+
+```json
+{"question": "Should a bank that only participates in a syndicated loan report it as a syndicated loan?",
+ "evidence": [{"source": "FAQ_MAS610_1003_3_Dec_2024.md · Appendix A1 Annex-1 Q3 (page 4)",
+               "text": "In a syndicated loan arrangement, banks can be the lead, agent or participant. ..."}],
+ "answer": "Yes. ... a participating bank reports the balances under “syndicated loans” [S1]."}
+```
+
+(Shown over several lines here; in the file each example is one line.)
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `question` | yes | What a user would ask |
+| `evidence` | yes | The passages the app would retrieve, in order: `source` (where it comes from) and `text` (copied exactly) |
+| `answer` | yes | The answer you want. Cite passages as `[S1]`, `[S2]` by their position in `evidence`. Every number must appear in the evidence |
+| `refusal` | no | `true` when the right answer is "the evidence does not say" |
+| `reports`, `cells` | no | e.g. `["B2_2_I"]`, `[["B2_2_I", "J9"]]`: used by the leakage check |
+| `split` | no | `train`, `valid` or `test`. Without it, examples are split by a hash |
+
+Good examples:
+
+- Copy passages **from the real documents**, not from memory. Mix in one or two unrelated passages, so the model
+  learns to pick the right one.
+- Include refusals: questions the evidence does not answer.
+- Never use the evaluation questions in `data/questions/mas610.json` or `mas610_fundamentals.json`, or close
+  rewordings of them: the leakage check rejects them, because the evaluation would then measure memory.
+- Never put customer data in examples. Use synthetic records, as the pilot does.
+
+**Step 4. Build the training data (about 2 minutes).**
+
+```bash
+python -m finetune.build_data          # for any run except run3, also reads finetune/my_examples/
+```
+
+It prints how many of your examples were read and lists each rejected one with its file, line and reason:
+
+| Reason | Fix |
+| --- | --- |
+| `leaks into the evaluation` | The question, cell or fact is in an evaluation question. Change or drop the example |
+| `citation out of range` | An `[S#]` number is larger than the number of passages |
+| `no citation` | A non-refusal answer must cite at least one passage |
+| `number or code not in evidence` | A number or code in the answer is not in the passages. Copy it from the evidence |
+
+Run it again until nothing is rejected. Each file counts as one question template, and no template may exceed 10%
+of the training set, so split a large file by kind of question. The run3 examples are built as well, so your
+examples add to them rather than replace them. Use `--no-examples` to leave yours out, or `--examples <folder>` to
+read another folder.
+
+**Step 5. Check the reports.** `finetune/reports/<run>/leakage.md` (including a "Your own examples" section) and
+`data_stats.md`.
+
+**Step 6. Train.** If the training set is a very different size from run3's 2,542 examples, copy
+`finetune/configs/run3.yaml`, adjust `iters` and the schedule (section 3), and set `FT_CONFIG` to the copy.
+
+```bash
+caffeinate -i bash finetune/train.sh
+```
+
+**Step 7. Pick the checkpoint and evaluate** against run3 and the base model (sections 5 and 6):
+
+```bash
+python -m finetune.evaluate test --adapters base run3 run4
+python -m finetune.evaluate app --adapters base run3 run4
+```
+
+**Step 8. Register and test** (section 7): a new `models.json` entry pointing at `<adapters>/mas610-run4`, then the
+acceptance script U1–U8 in the chat. Keep run3 registered until the new run beats it.
+
+## 12. What each run was trained on
+
+Training data is text: the prompt the app sends (system rules, numbered passages, the question) and the answer we
+want. It is not embeddings. Embeddings are only used for search; the training passages are the same chunks the
+app's `mas610` index returns, so the model is trained on what it will see at question time.
+
+**`data/jsons` has never been used for training.** No training script reads it, and a check of every training file
+of every run (25 Dec 2026) found none of its 15 files' names or text in any of them.
+
+| Run | Examples (train / valid / test) | Built from | Built by |
+| --- | --- | --- | --- |
+| run1 | 53 / 2 / 5 | 60 questions from an earlier accuracy test set (56 about reports, 4 about the Notice), answered from the MAS610 taxonomy | `LLM_FineTuning/scripts/prepare_mas610_training.py` |
+| expanded-v1 | 664 / 58 / 52 | run1, plus 600 taxonomy questions (data type and XML path of report elements), 57 follow-ups and 57 "not in the taxonomy" answers | `…/scripts/expand_mas610_training.py` |
+| run2 | 925 / 58 / 52 | expanded-v1, plus 261 short "I need the taxonomy record to verify this" answers. Questions only, with no evidence in the prompt, which is why it learned facts by heart | `…/scripts/prepare_mas610_run2.py` |
+| run3 (in the app) | 2,542 / 199 / 377 | The app's own prompt format, from: the taxonomy, report overview, template formulas and XSD enumerations (`data/mas610/reference/`); the FAQ, Guidelines, Banking Act and glossary chunks of the `mas610` index; the app's cell lookup; and the knowledge layer with synthetic bank data (`data/mas610_kl/`, plus generated variants in `finetune/data/synthetic_kl/`). Some passages named `uploads/notes_N.md` are made-up text with planted instructions, to teach the model to ignore them | `finetune/build_data.py` |
+
+The run1, expanded-v1 and run2 data are in `~/Documents/ChatGPT/LLM_FineTuning/real_data/`; run3's is in
+`finetune/data/run3/`, with each example's family, reports and sources in the `*.meta.jsonl` files. Each adapter
+folder's `adapter_config.json` records the data folder it was trained on.
+

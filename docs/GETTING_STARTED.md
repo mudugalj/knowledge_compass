@@ -183,18 +183,19 @@ python -m mlx_lm convert --hf-path Qwen/Qwen3-4B -q --mlx-path <models>/Qwen3-4B
 
 This downloads Qwen3 4B from Hugging Face and writes a 4-bit MLX copy, about 2.3 GB.
 
-### Step 2. Point the training files at your folders
+### Step 2. Choose a run name and your folders
 
-Edit the absolute paths in three files:
+Nothing needs editing: set these in the terminal you train from.
 
-- `finetune/configs/run3.yaml`:
-  - `model:` is the base model folder
-  - `data:` is `finetune/data/run3`
-  - `adapter_path:` is a **new** folder, for example `<adapters>/mas610-run4`
-- `finetune/train.sh`: `PY` (your Python) and `OUT` (the same adapter folder).
-- `finetune/evaluate.py`: `BASE` and `ADAPTERS` (add `"run4": "<adapters>/mas610-run4"`).
+```bash
+export FT_RUN=run4                          # a new name for every run
+export FT_BASE=<models>/Qwen3-4B-4bit       # the base model folder from step 1
+export FT_ADAPTERS=<adapters>               # adapters go to <adapters>/mas610-run4
+python -m finetune.settings                 # shows the folders the run will use
+```
 
-For a new run, copy `run3.yaml` to `run4.yaml` and change `train.sh` to use it, so run3 stays reproducible.
+To add your own question-and-answer examples, put them in `finetune/my_examples/` (format and rules: fine-tuning
+guide section 11, sample in `finetune/my_examples_sample.jsonl`).
 
 ### Step 3. Build the training data (about 2 minutes)
 
@@ -203,13 +204,14 @@ python -m finetune.build_data
 python -m unittest tests.test_finetune_data
 ```
 
-**Output:** `finetune/data/run3/train.jsonl`, `valid.jsonl` and `test.jsonl`. Run3 had 2,542, 199 and 377
-examples.
+**Output:** `finetune/data/run4/train.jsonl`, `valid.jsonl` and `test.jsonl`. Run3 had 2,542, 199 and 377
+examples; your own examples are added to those. Any of yours that fail a check are listed with file, line and
+reason: fix them and build again.
 
-**Read before training:**
+**Read before training** (in `finetune/reports/run4/`):
 
-- `finetune/reports/leakage.md`. No evaluation question, cell or fact may be in the training data.
-- `finetune/reports/data_stats.md`. The ten families should be balanced, with some refusals.
+- `leakage.md`. No evaluation question, cell or fact may be in the training data.
+- `data_stats.md`. The families should be balanced, with some refusals.
 
 ### Step 4. Check the training settings
 
@@ -231,7 +233,7 @@ caffeinate -i bash finetune/train.sh
 - Keep the Mac **open, on mains power and cool**. In the pilot, sleep and overheating paused training for about 40
   minutes.
 - The script refuses to overwrite an adapter folder that already holds a trained adapter.
-- **Watch** `finetune/reports/run3_training.log`. A validation line appears every 400 iterations.
+- **Watch** `finetune/reports/run4/run4_training.log`. A validation line appears every 400 iterations.
   - **Good:** validation loss keeps falling.
   - **Memorising:** training loss is far below validation loss, and validation stops falling. Stop, or take an
     earlier checkpoint.
@@ -254,7 +256,7 @@ cp 0003600_adapters.safetensors adapters.safetensors
 python -m finetune.evaluate test --adapters base run3 run4    # held-out examples
 python -m finetune.evaluate retrieve                          # once: the app's evidence (uses Qwen3 8B; GPU must be free)
 python -m finetune.evaluate app --adapters base run3 run4     # answers on the app's evidence, scored as the app would
-python -m finetune.evaluate report                            # finetune/reports/run3_eval.md
+python -m finetune.evaluate report                            # finetune/reports/run4/run4_eval.md
 ```
 
 **Adopt the new adapter only if it beats the current one on the `app` evaluation.** Run3 against run2 there:

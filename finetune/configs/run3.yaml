@@ -1,6 +1,8 @@
 # mlx_lm LoRA config for mas610-run3 on Qwen3-4B-4bit.
 #   python -m mlx_lm lora -c finetune/configs/run3.yaml        (or: bash finetune/train.sh)
 # Starts from docs/MAS610_RELIABILITY_GUIDE.md section 7.3. Each setting says why; differences from 7.3 are marked.
+# model, data and adapter_path below record run3. finetune/train.sh replaces them with FT_BASE, finetune/data/<FT_RUN>
+# and FT_ADAPTERS/mas610-<FT_RUN> (finetune/settings.py), so a new run needs no edit here.
 
 model: /Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit
 # 7.3: start from the base model, not mas610-expanded-v1 / run2: those carry the one-line template habit.

@@ -14,7 +14,7 @@ npm run dev                      # http://localhost:5173, proxies /api to http:/
 In a second terminal, start the API from `work/`:
 
 ```bash
-../../.venv-rag/bin/python -m server            # add --port 8765 if 8010 is taken (8000 is used by another app here)
+.venv/bin/python -m server            # add --port 8765 if 8010 is taken (8000 is used by another app here)
 ```
 
 If the API runs on another port, point the proxy at it: `KC_API=http://127.0.0.1:8765 npm run dev`.

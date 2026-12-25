@@ -1,6 +1,6 @@
 """FastAPI backend for the React app. It reuses rag_core as is; the Streamlit app keeps working beside it.
 
-    ../../.venv-rag/bin/python -m server            # http://127.0.0.1:8010, serves web/dist when built
+    .venv/bin/python -m server            # http://127.0.0.1:8010, serves web/dist when built
 
 Endpoints, event stream and run states: server/README.md.
 """

@@ -96,7 +96,7 @@ The SQL writer sampled at temperature 0.25, so the same question could produce d
 | 11 | **Scorer fix.** A SQL result now counts as coming from the files its query read, such as `taxonomy.parquet`. | `rag_core/suite.py` | evaluation |
 | 12 | **Tests.** 8 new tests cover changes 1–5 and 8. The suite has 229 tests and all pass. | `tests/test_answer_reliability.py`, `tests/test_cell_lookup.py` | |
 
-`mlx-lm 0.32.2` and `mlx 0.33.0` were installed into `.venv-rag`. They are the versions the fine-tuning
+`mlx-lm 0.32.2` and `mlx 0.33.0` were installed into the project's Python environment (`.venv`). They are the versions the fine-tuning
 environment uses.
 
 ---
@@ -313,11 +313,11 @@ citing, and refusing.
 
 ## 8. Step-by-step guide
 
-Run every command from `or/work`, with the environment active:
+Run every command from the project folder (`~/Documents/knowledge_compass`), with the environment active:
 
 ```bash
-cd ~/Documents/Codex/2026-12-21/or/work
-source ../../.venv-rag/bin/activate
+cd ~/Documents/knowledge_compass
+source .venv/bin/activate
 ```
 
 ### Step 1. Install the MLX runtime (once)

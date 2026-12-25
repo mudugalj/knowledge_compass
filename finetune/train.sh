@@ -3,7 +3,7 @@
 #   bash finetune/train.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PY=${PY:-/Users/jayaprakash/Documents/Codex/2026-12-21/.venv-rag/bin/python}
+PY=${PY:-.venv/bin/python}
 OUT=/Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/adapters/mas610-run3
 if [ -e "$OUT/adapters.safetensors" ]; then
   echo "$OUT already holds a trained adapter; move it away first." >&2

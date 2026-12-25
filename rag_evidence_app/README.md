@@ -12,7 +12,7 @@ See [local model setup](../docs/LOCAL_INFERENCE.md) for required disk files, ind
 From the workspace root, activate the RAG environment and run:
 
 ```bash
-source ../.venv-rag/bin/activate
+source .venv/bin/activate
 python -m pip install -r work/requirements/local.txt
 python work/run_local.py
 ```

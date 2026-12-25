@@ -6,7 +6,7 @@ model: /Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/models/Qwen3-4B-4bit
 # 7.3: start from the base model, not mas610-expanded-v1 / run2: those carry the one-line template habit.
 train: true
 test: false
-data: /Users/jayaprakash/Documents/Codex/2026-12-21/or/work/finetune/data/run3   # train/valid/test.jsonl (chat format)
+data: finetune/data/run3   # relative to the project folder (train.sh runs from there); train/valid/test.jsonl (chat format)
 adapter_path: /Users/jayaprakash/Documents/ChatGPT/LLM_FineTuning/adapters/mas610-run3
 fine_tune_type: lora
 

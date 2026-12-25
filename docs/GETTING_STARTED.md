@@ -22,8 +22,8 @@ workspaces are always managed in Streamlit (or from the command line), never in 
 ## 1. Install
 
 ```bash
-cd or/work
-python3.12 -m venv ../../.venv-rag && source ../../.venv-rag/bin/activate
+cd knowledge_compass
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements/local.txt -r requirements/server.txt
 ```
 

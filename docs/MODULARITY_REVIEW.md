@@ -16,7 +16,7 @@ This document has four separate parts:
 ## (a) What was removed
 
 The full list, with the reason for each item, the check that proved it unused and the restore command, is in
-[`/Users/jayaprakash/Documents/Codex/2026-12-21/or/_removed_2026-12-25/README.md`](../../_removed_2026-12-25/README.md).
+`~/Documents/Codex/2026-12-21/or/_removed_2026-12-25/README.md` (outside the project folder, on the development Mac).
 
 In short, the project was already tidy:
 

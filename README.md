@@ -2,15 +2,51 @@
 
 A local, private RAG workbench for learning how retrieval-augmented generation really works. Point it at a folder of PDFs, slides, Markdown, Excel, CSV and Parquet, ask a question, and get an answer with citations you can click. Everything runs on your machine.
 
-**Version 1.0** · Python 3.11+ · local models (Qwen3 by default) · DuckDB for data
+**Version 1.0** · Python 3.12 · local models (Qwen3 by default) · DuckDB for data · repo `mudugalj/knowledge_compass` (branch `mas610` for the MAS610 assistant)
+
+**New here?** Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md): where to keep source files, creating
+embeddings, workspaces, and fine-tuning step by step.
+
+## Two apps, one engine
+
+| App | For | Start | Code |
+| --- | --- | --- | --- |
+| **Streamlit workbench** | **Every workspace.** Build datasets, embed, group workspaces, ask, evaluate | `python run_local.py` → http://127.0.0.1:8501 | `rag_evidence_app/` |
+| **MAS610 chat** (React + FastAPI) | The MAS610 workspace only: chat with follow-ups, routing to assistants, judge, trace | `python -m server` → http://127.0.0.1:8010 | `server/`, `web/` |
+
+Both share `rag_core/`, the datasets and the workspaces. Datasets and workspaces are managed in Streamlit; the chat
+only reads them. MAS610 documents: [docs/MAS610_README.md](docs/MAS610_README.md).
+
+## Prerequisites
+
+| Need | Version or size | Why |
+| --- | --- | --- |
+| macOS on Apple Silicon (tested), or Linux | 16 GB RAM minimum; 48 GB on the development Mac | Local models run in memory |
+| Python | 3.12 | The engine and both apps |
+| Disk | About 20 GB | Models in `.models/` (about 15 GB), indexes in `.rag/` |
+| Embedding model | `.models/Qwen3-Embedding-0.6B.gguf` | Turns text into vectors |
+| Answer model | `.models/Qwen3-8B.gguf` (optional: `.models/Qwen3.5-4B`) | Answers, writes SQL, judges |
+| Node.js | 20 or later, **build only** | Builds the MAS610 chat once (`web/dist`) |
+| MLX (`mlx-lm 0.32.2`, `mlx 0.33.0`) | Apple Silicon only, optional | The fine-tuned MAS610 adapter and training |
+| Git and the GitHub CLI (`gh`) | Any recent version | Clone and push |
+
+Nothing else is needed: no database server (DuckDB is embedded), and no internet once the models are on disk.
+Hosted models are refused unless `RAG_ALLOW_HOSTED_ANSWER=1` or `RAG_ALLOW_HOSTED_JUDGE=1` is set.
 
 ## Quick start
 
-**New here?** Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md): where to keep source files, creating embeddings, workspaces, and fine-tuning step by step. The Streamlit workbench below serves every workspace; the React chat serves MAS610 only.
-
 ```bash
-source ../.venv-rag/bin/activate          # or: python -m pip install -r requirements/local.txt
-python run_local.py                        # opens http://127.0.0.1:8501
+git clone https://github.com/mudugalj/knowledge_compass.git ~/Documents/knowledge_compass
+cd ~/Documents/knowledge_compass
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements/local.txt -r requirements/server.txt
+# copy the model files into .models/ (see Prerequisites)
+
+python -m unittest discover -s tests       # should end with OK
+python run_local.py                        # Streamlit, all workspaces: http://127.0.0.1:8501
+
+cd web && npm install && npm run build && cd ..
+python -m server                           # MAS610 chat: http://127.0.0.1:8010
 ```
 
 Six steps, in the app (the full walk-through is in [docs/USER_GUIDE.md](docs/USER_GUIDE.md)):
@@ -133,28 +169,55 @@ A question first finds the relevant jobs and steps through narration, then the S
 
 A question file lists the expected sources and facts, so a run says **Sources found 15/15 · answers correct 17/17** (acme; `jsons` scores 13/13 and 14/14) and writes a Markdown report. Add your own: copy the JSON shape in `data/questions/acme.json`.
 
-## Where things live
+## Folder structure
+
+The project lives in `~/Documents/knowledge_compass` (moved from `~/Documents/Codex/2026-12-21/or/work` on
+25 Dec 2026).
 
 ```
-rag_core/            the engine, no UI imports
-  ingest.py            scan, load, embed (or all at once); per-table and per-file choices
-  metadata.py          document and section metadata, query hints, citation labels
-  narrate.py           rows -> sentences (XSD, XML)
-  bigdata/             routing.py · store.py · text2sql.py · source.py
-  retrieval/           hybrid search, BM25, optional reranker
-  connectors/          one reader per file type
-  chunk_compare.py     compare chunking strategies on questions with known answers
-  suite.py, suite_run.py, benchmark.py    scoring and the command line
-rag_chunking/        fixed, structure, hierarchical, semantic, metadata
-prep/                converters that curate raw files (MAS610 example) before they come in
-rag_evidence_app/    Streamlit pages: Ask, Sources, Evaluation, More
-data/                example files and questions
-tests/               pytest
-.rag/                everything generated: indexes, datasets, tables. Safe to delete, rebuilds from data/
-.models/             downloaded model files (not in git)
+knowledge_compass/
+├── rag_core/               the engine, shared by both apps (no UI code)
+│   ├── ingest.py             scan, load, embed; per-table and per-file choices
+│   ├── retrieval/            hybrid search, rarity weighting, synonyms, profiles, settings
+│   ├── bigdata/              tables in DuckDB, text-to-SQL with guards
+│   ├── connectors/           one reader per file type
+│   ├── agent/                lead agent, assistants, routing (harness.py)
+│   ├── knowledge/            MAS610 knowledge layer: taxonomy, ontology, metrics, facts graph
+│   ├── lineage/              cell lineage: load, trace, reconcile (L4 report … L0 source)
+│   ├── generation/           local and hosted models, prompts
+│   ├── judging/              LLM-as-judge: answer and context
+│   └── tracing.py            every step as a timed span
+├── rag_chunking/           chunking strategies: fixed, structure, hierarchical, semantic, metadata
+├── rag_evidence_app/       Streamlit workbench (all workspaces)
+├── server/                 FastAPI API for the MAS610 chat (runs, live events, saved runs)
+├── web/                    React chat for MAS610 (Vite, TypeScript); web/dist is the build
+├── prep/                   converters that curate raw files before they come in (MAS610 examples)
+├── finetune/               MAS610 adapter: data builder, leakage filter, configs, evaluation, reports
+├── data/
+│   ├── <project>_raw/        files as received (e.g. mas610_raw/)
+│   ├── <project>/            curated inputs the app reads (e.g. mas610/, acme/, biochem/)
+│   ├── mas610_kl/            knowledge layer: rules, metrics, synthetic records
+│   ├── mas610_lineage/       sample lineage per return, cell_id → XML cell map
+│   ├── agents/               agent definitions (lead, Cell Explainer, Cell lineage, Spec writer)
+│   ├── questions/            question files with known answers
+│   └── lineage/              loaded lineage assets (git ignores it: real queries stay local)
+├── docs/                   guides: GETTING_STARTED, USER_GUIDE, FAQ, MAS610_* and design notes
+├── tests/                  unittest suite (python -m unittest discover -s tests)
+├── models.json             which models exist, their roles and scopes
+├── retrieval_profiles.json retrieval settings per workspace
+├── plan.md, spec.md        design plan and phase 1 specification
+├── .models/                model files (not in git)
+├── .rag/                   generated: indexes, datasets, tables, runs (not in git)
+├── .venv/                  Python environment (not in git)
+└── .env                    secrets (not in git, never shared)
 ```
 
-Generated files never go in the project root: `.rag/` holds the vector indexes (`rag_index_*.json`), saved datasets, imported tables and converted big-data files. Set `RAG_INDEX_DIR` to put it elsewhere.
+Generated files never go in the project root. `.rag/` holds the vector indexes (`rag_index_*.json`), saved
+datasets, imported tables and converted big-data files. Set `RAG_INDEX_DIR` to put it elsewhere.
+
+Index names include a hash of each source file's absolute path. **Moving the project folder** therefore needs
+`.rag` re-pointed, or every dataset will be rebuilt. The move on 25 Dec was re-pointed this way, and a backup was
+kept.
 
 ## Measure before you tune
 

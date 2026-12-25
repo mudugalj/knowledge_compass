@@ -43,7 +43,7 @@ python -m mlx_lm convert --hf-path Qwen/Qwen3-4B -q --mlx-path <models>/Qwen3-4B
 ## 2. Build the training data
 
 ```bash
-cd or/work && source ../../.venv-rag/bin/activate
+cd knowledge_compass && source .venv/bin/activate
 python -m finetune.build_data              # about 2 min → finetune/data/run3/{train,valid,test}.jsonl
 python -m unittest tests.test_finetune_data
 ```

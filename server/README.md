@@ -6,10 +6,10 @@ beside it. Design: [spec.md](../spec.md) section 7.
 ## Start
 
 ```bash
-cd or/work
-../../.venv-rag/bin/python -m server               # http://127.0.0.1:8010
-../../.venv-rag/bin/python -m server --port 8765   # another port
-../../.venv-rag/bin/python -m server --reload      # restart on code changes (development)
+cd knowledge_compass
+.venv/bin/python -m server               # http://127.0.0.1:8010
+.venv/bin/python -m server --port 8765   # another port
+.venv/bin/python -m server --reload      # restart on code changes (development)
 ```
 
 - Binds to `127.0.0.1` only: the API has no authentication and is meant for the local machine.

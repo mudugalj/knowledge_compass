@@ -17,3 +17,6 @@ web/dist/
 
 # macOS folder metadata
 .DS_Store
+
+# Python environment (a link to the shared venv on the development Mac; create your own with python3.12 -m venv .venv)
+.venv

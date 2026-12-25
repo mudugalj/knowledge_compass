@@ -7,7 +7,7 @@ Follow the steps in order the first time. Each one says what you will see and wh
 ## 0. Start the app
 
 ```bash
-source ../.venv-rag/bin/activate
+source .venv/bin/activate
 python run_local.py          # opens http://127.0.0.1:8501
 ```
 

@@ -232,8 +232,8 @@ comparison.
 ## 8. How to reproduce
 
 ```bash
-cd ~/Documents/Codex/2026-12-21/or/work
-PY=../../.venv-rag/bin/python
+cd ~/Documents/knowledge_compass
+PY=.venv/bin/python
 $PY -m finetune.build_data                         # data, leakage.md, data_stats.md (~2 min)
 $PY -m unittest tests.test_finetune_data           # format, leakage, grounding checks
 bash finetune/train.sh                             # LoRA into LLM_FineTuning/adapters/mas610-run3, log + loss curve

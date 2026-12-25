@@ -164,7 +164,7 @@ One question is worth 0.09, so the structure gap is noise and `fixed` stays the 
 
 ## 8. Reproduce
 
-From `or/work`, in the RAG environment:
+From the project folder, in the RAG environment:
 
 ```
 python -m rag_core.suite_run data/acme data/questions/acme.json

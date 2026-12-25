@@ -74,8 +74,8 @@ Prerequisites:
   `models.json`).
 
 ```bash
-cd or/work
-source ../../.venv-rag/bin/activate
+cd knowledge_compass
+source .venv/bin/activate
 
 # one-off: build the MAS610 document dataset and check retrieval (no answer model needed)
 python -m rag_core.suite_run data/mas610 data/questions/mas610.json --no-answer

@@ -1,29 +1,8 @@
-// Replays a timed event stream (demo fixture or saved run) with its original rhythm.
+// Replays a timed event stream (a saved run) with its original rhythm.
 import type { RunEvent } from "./types";
-import demo from "./fixtures/demo-run.json";
-
 export interface TimedEvent {
   at: number; // seconds since the run started
   event: RunEvent;
-}
-
-export interface DemoRecording {
-  scope: string;
-  question: string;
-  model: string;
-  events: TimedEvent[];
-}
-
-type RecordedEvent = RunEvent & { t: number };
-
-export function demoRecording(): DemoRecording {
-  const raw = demo as unknown as { scope: string; question: string; model: string; events: RecordedEvent[] };
-  return {
-    scope: raw.scope,
-    question: raw.question,
-    model: raw.model,
-    events: raw.events.map(({ t, ...event }) => ({ at: t, event: event as RunEvent })),
-  };
 }
 
 /**

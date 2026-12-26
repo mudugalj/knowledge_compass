@@ -1,4 +1,0 @@
-party_type,is_financial,mas_sector
-INDIVIDUAL,false,NatPersons
-CORPORATE,false,NonFinCorps
-CORPORATE,true,NonBankFinancialInstitutions

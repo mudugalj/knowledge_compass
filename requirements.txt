@@ -1,0 +1,36 @@
+# One file for everything. Python 3.12.
+#
+#   python3.12 -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# The first three groups are all you need. The optional ones are commented out: remove the "# " in front of a
+# package when you want that feature, then run the install again.
+
+# --- 1. Always: the engine (rag/) -----------------------------------------------------------------------------------
+llama-cpp-python>=0.3.38,<0.4   # runs the local GGUF models. Compiles on install: macOS needs `xcode-select --install`
+numpy>=2                        # vector search
+duckdb>=1.4                     # tables and text-to-SQL
+python-dotenv                   # reads .env
+
+# --- 2. Always: reading files ---------------------------------------------------------------------------------------
+pypdf                           # PDF
+openpyxl                        # Excel
+pyarrow                         # Parquet
+defusedxml                      # Word and PowerPoint, parsed safely
+PyYAML>=6                       # front matter in Markdown
+
+# --- 3. Always: the web API (backend/) ------------------------------------------------------------------------------
+flask>=3.1
+
+# --- 4. Optional: Claude for answers or judging, instead of a local model -------------------------------------------
+# Also set ANTHROPIC_API_KEY and RAG_ALLOW_HOSTED_ANSWER=1 or RAG_ALLOW_HOSTED_JUDGE=1 in .env.
+# Your question and the approved passages then leave this machine.
+# anthropic
+
+# --- 5. Optional: the "Rerank" technique (a second model reorders the passages; large download) ---------------------
+# sentence-transformers
+
+# --- 6. Optional: fine-tuning and running a fine-tuned adapter (Apple Silicon only; see fine_tuning/README.md) ------
+# mlx-lm>=0.32
+
+# The tests need nothing extra: python -m unittest discover tests

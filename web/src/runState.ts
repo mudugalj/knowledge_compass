@@ -140,10 +140,10 @@ export function isSkipped(span: Span): boolean {
   return span.status === "skipped" || span.attrs?.skipped === true;
 }
 
-/** What a step is about, shown after its name: the source searched, the agent tool, the query number. */
+/** What a step is about, shown after its name: the source searched, the query number. */
 export function spanSubject(span: Span): string {
   const a = span.attrs ?? {};
-  const v = a.source ?? a.tool ?? a.agent ?? (typeof a.number === "number" ? `#${a.number}` : undefined);
+  const v = a.source ?? (typeof a.number === "number" ? `#${a.number}` : undefined);
   return typeof v === "string" || typeof v === "number" ? String(v) : "";
 }
 

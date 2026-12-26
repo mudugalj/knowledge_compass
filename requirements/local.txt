@@ -1,4 +1,0 @@
-# Local disk preview including image-enabled PDF retrieval.
--r base.txt
--r local-models.txt
--r images.txt

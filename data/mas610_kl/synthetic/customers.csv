@@ -1,6 +1,0 @@
-customer_id,name,counterparty_type,residency,nationality,lives_in,works_in,note
-C1,Mei,NATURAL_PERSON,RESIDENT,SG,SG,SG,[EXAMPLE] Singapore citizen living in Singapore
-C2,Raj,NATURAL_PERSON,RESIDENT,IN,SG,SG,[EXAMPLE] Indian citizen living in Singapore for 3 years: resident although not a citizen
-C3,John,NATURAL_PERSON,NON_RESIDENT,GB,GB,GB,[EXAMPLE] Lives in London
-C4,ABC Pte Ltd,NON_FIN_CORP,RESIDENT,,SG,,[EXAMPLE] Company with a registered address in Singapore
-C5,Siti,NATURAL_PERSON,NON_RESIDENT,MY,MY,SG,[EXAMPLE] Works in Singapore but lives in Johor: non-resident (FAQ 3 Dec 2024 and Guidelines 50)

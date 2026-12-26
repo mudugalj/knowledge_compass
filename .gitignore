@@ -1,22 +1,20 @@
-# Local secrets; keep real API keys out of source control and archives.
+# Secrets
 .env
 
-# Derived local vectors, source text and run logs
-.rag_chroma/
-rag_runs*.jsonl
-__pycache__/
+# Generated: indexes, saved runs, model files
 .rag/
 .models/
 
-# Specific lineage assets: real queries, loaded locally, never committed
-data/lineage/
+# Your own projects stay on your machine. Only the sample and its questions are in the repository.
+data/*
+!data/README.md
+!data/mas610/
+!data/questions/
 
-# Web app: installed packages and build output (rebuild with npm install / npm run build)
+# Python and web builds
+.venv
+__pycache__/
 web/node_modules/
 web/dist/
 
-# macOS folder metadata
 .DS_Store
-
-# Python environment (a link to the shared venv on the development Mac; create your own with python3.12 -m venv .venv)
-.venv

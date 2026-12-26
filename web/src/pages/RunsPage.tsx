@@ -91,7 +91,6 @@ export function RunsPage() {
               <span className="run-meta muted">
                 {r.retrieval || "baseline"}
                 {r.totals ? ` · ${fmtTokens(r.totals.tokens_in)} tok in · ${fmtMs(r.totals.model_ms)} model` : ""}
-                {r.agent ? " · agent" : ""}
               </span>
             </Link>
           ))}

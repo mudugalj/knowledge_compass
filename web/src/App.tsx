@@ -1,16 +1,15 @@
 import { NavLink, Route, Routes } from "react-router-dom";
-import { ChatPage } from "./chat/ChatPage";
-import { AskPage } from "./pages/AskPage";
-import { DesignPage } from "./pages/DesignPage";
-import { ExperimentsPage } from "./pages/ExperimentsPage";
+import { ChatPage } from "./pages/ChatPage";
+import { DataPage } from "./pages/DataPage";
+import { GuidePage } from "./pages/GuidePage";
 import { RunsPage } from "./pages/RunsPage";
 import { useTheme } from "./theme";
 
 const NAV: [string, string][] = [
   ["/", "Chat"],
+  ["/data", "Data"],
   ["/runs", "Runs"],
-  ["/experiments", "Experiments"],
-  ["/design", "Design"],
+  ["/guide", "Guide"],
 ];
 
 export function App() {
@@ -24,7 +23,6 @@ export function App() {
             <path d="M16 6.5l3.6 9.5-3.6 9.5-3.6-9.5z" fill="currentColor" />
           </svg>
           <span>Knowledge Compass</span>
-          <span className="brand-sub">MAS 610</span>
         </div>
         <nav className="nav">
           {NAV.map(([to, label]) => (
@@ -32,9 +30,6 @@ export function App() {
               {label}
             </NavLink>
           ))}
-          <NavLink to="/demo" className={({ isActive }) => `nav-demo${isActive ? " is-active" : ""}`}>
-            Demo
-          </NavLink>
         </nav>
         <button type="button" className="theme-toggle" onClick={toggle} aria-label="Switch light or dark mode">
           {theme === "light" ? "☾" : "☀"}
@@ -43,12 +38,11 @@ export function App() {
       <main>
         <Routes>
           <Route path="/" element={<ChatPage />} />
-          <Route path="/demo" element={<AskPage demo />} />
+          <Route path="/data" element={<DataPage />} />
           <Route path="/runs" element={<RunsPage />} />
           <Route path="/runs/:id" element={<RunsPage />} />
-          <Route path="/experiments" element={<ExperimentsPage />} />
-          <Route path="/design" element={<DesignPage />} />
-          <Route path="/design/:name" element={<DesignPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide/:name" element={<GuidePage />} />
           <Route path="*" element={<ChatPage />} />
         </Routes>
       </main>

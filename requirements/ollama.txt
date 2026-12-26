@@ -1,2 +1,0 @@
-# Optional Ollama client.
-ollama>=0.6.5

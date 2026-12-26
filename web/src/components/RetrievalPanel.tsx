@@ -91,16 +91,16 @@ export function RetrievalPanel({ options, value, onChange, open }: Props) {
         <Row title="BM25 weight" hint="Reward passages that share the question's words, rare words counting more.">
           <Weight value={value.lexical} onChange={(v) => set("lexical", v)} />
         </Row>
-        <Row title="Acronym weight" hint="Boost passages containing the acronyms in the question (e.g. MAS, FX, NBFI).">
+        <Row title="Acronym weight" hint="Boost passages containing the acronyms in the question (e.g. LCR, SLA).">
           <Weight value={value.acronym} onChange={(v) => set("acronym", v)} />
         </Row>
         <Row
           title="Rarity weighting"
-          hint="Acronyms count by how rare they are in the dataset: MAS (in 442 of 974 passages) counts far less than NBFI."
+          hint="Acronyms count by how rare they are in the project: one on every page says little."
         >
           <Toggle label="Rarity weighting" checked={value.acronym_idf} onChange={(v) => set("acronym_idf", v)} />
         </Row>
-        <Row title="Synonyms" hint="Treat listed phrases as the same word, e.g. MAS = the Authority = Monetary Authority of Singapore.">
+        <Row title="Synonyms" hint="Treat the phrases listed for this project in rag/profiles.json as the same word.">
           <Toggle label="Synonyms" checked={value.synonyms} onChange={(v) => set("synonyms", v)} />
         </Row>
         <Row title="Metadata weight" hint="Boost passages whose file, section or table name matches the question.">
@@ -108,7 +108,7 @@ export function RetrievalPanel({ options, value, onChange, open }: Props) {
         </Row>
         <Row
           title="Rerank"
-          hint="A second model re-reads the top candidates and reorders them. Slower; measured on the Experiments page."
+          hint="A second model re-reads the top candidates and reorders them. Slower; needs sentence-transformers (requirements.txt)."
         >
           <Toggle
             label="Rerank"

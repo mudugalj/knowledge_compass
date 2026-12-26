@@ -1,9 +1,0 @@
-# [EXAMPLE] Synthetic bank data for the pilot cell (brief section 8). Not real customers.
-synthetic: true
-description: Synthetic deposits, customers and FX rates for the MAS610 B2_2_I pilot (brief section 8, plus one FAQ case).
-report_dates: ["2025-01-31"]   # [EXAMPLE] report date chosen for the synthetic set
-fx_assumption: "1 USD = 1.30 SGD"   # [EXAMPLE] from the brief
-tables:
-  customers: customers.csv
-  deposits: deposits.csv
-  fx_rates: fx_rates.csv

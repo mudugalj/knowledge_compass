@@ -156,7 +156,8 @@ button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-button.primary {
+button.primary,
+.button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
@@ -195,36 +196,6 @@ textarea {
   width: 100%;
   min-height: 52px;
   line-height: 1.45;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.78rem;
-  color: var(--muted);
-  font-weight: 550;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.field select {
-  min-width: 190px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 400;
-  font-size: 0.92rem;
-}
-.field-inline {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.92rem;
-  color: var(--text);
-  font-weight: 450;
-  align-self: flex-end;
-  padding-bottom: 7px;
 }
 
 .segmented {
@@ -332,14 +303,6 @@ textarea {
 .brand span:first-of-type {
   color: var(--text);
 }
-.brand-sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 1px 8px;
-}
 .nav {
   display: flex;
   gap: 4px;
@@ -359,9 +322,6 @@ textarea {
   color: var(--accent);
   background: var(--accent-soft);
   font-weight: 560;
-}
-.nav .nav-demo {
-  margin-left: auto;
 }
 .theme-toggle {
   width: 34px;
@@ -427,47 +387,7 @@ main {
 .callout.error strong {
   color: var(--bad);
 }
-.legend-box p:first-child {
-  margin-top: 0;
-}
-
 /* ---- ask form -------------------------------------------------------------------------------------- */
-
-.ask-form {
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.pickers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  align-items: flex-end;
-}
-.question-row {
-  display: flex;
-  gap: 12px;
-  align-items: stretch;
-}
-.question-row button {
-  padding: 0 26px;
-  font-size: 0.98rem;
-}
-.samples {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.chip-button {
-  border-radius: 20px;
-  padding: 4px 12px;
-  font-size: 0.84rem;
-  color: var(--text-2);
-  background: var(--surface-2);
-  border-color: var(--border);
-}
 
 .retrieval {
   border: 1px solid var(--border);
@@ -1332,13 +1252,12 @@ main {
 .table-wrap {
   overflow-x: auto;
 }
-.exp-table,
 .prose table {
   border-collapse: collapse;
   width: 100%;
   font-size: 0.88rem;
 }
-.exp-table th,
+
 .prose th {
   text-align: left;
   font-size: 0.76rem;
@@ -1350,80 +1269,18 @@ main {
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
 }
-.exp-table td,
+
 .prose td {
   padding: 9px 14px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
-.exp-table tr:last-child td {
-  border-bottom: none;
-}
-.exp-table .num {
-  text-align: right;
-  font-family: var(--mono);
-  white-space: nowrap;
-}
-.exp-table th.num {
-  font-family: var(--font);
-}
-.exp-table .is-best {
-  font-weight: 700;
-}
-.exp-table tr.is-baseline td {
-  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
-}
-.combo-name {
-  font-weight: 560;
-}
-.delta {
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 0.72rem;
-  font-family: var(--mono);
-  padding: 0 5px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-.delta.better {
-  color: var(--good);
-  background: var(--good-soft);
-}
-.delta.worse {
-  color: var(--bad);
-  background: var(--bad-soft);
-}
-.delta.same {
-  color: var(--muted);
-}
+
 .gains {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px;
 }
-.gain-card {
-  padding: 11px 14px;
-}
-.gain-card p {
-  margin: 6px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  align-items: center;
-}
-.gain-card .delta {
-  margin-left: 0;
-}
-.not-scored summary {
-  cursor: pointer;
-  color: var(--text-2);
-  font-size: 0.9rem;
-}
-.not-scored ul {
-  columns: 3;
-  font-size: 0.86rem;
-}
-
 /* ---- design docs ----------------------------------------------------------------------------------- */
 
 .design-layout {
@@ -1438,19 +1295,6 @@ main {
   padding: 6px;
   position: sticky;
   top: 76px;
-}
-.doc-group {
-  display: flex;
-  flex-direction: column;
-  padding: 4px 0;
-}
-.doc-group-title {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 600;
-  padding: 6px 10px 2px;
 }
 .doc-link {
   border: none;
@@ -1612,7 +1456,7 @@ main {
   }
 }
 
-/* ---- Chat (MAS610 assistant) ------------------------------------------------------------------------------ */
+/* ---- Chat --------------------------------------------------------------------------------- */
 main:has(.chat-shell) {
   max-width: none;
   padding: 0;
@@ -1705,6 +1549,7 @@ main:has(.chat-shell) {
   display: -webkit-box;
 }
 .rail-meta {
+  display: block;
   font-size: 0.72rem;
   color: var(--muted);
 }
@@ -1725,10 +1570,6 @@ main:has(.chat-shell) {
 .rail-empty {
   padding: 6px 10px;
 }
-.rail-foot {
-  margin: 8px;
-}
-
 /* main column */
 .chat-main {
   display: flex;
@@ -2308,6 +2149,7 @@ main:has(.chat-shell) {
     box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
   }
 }
+
 .blocked-image {
   font-size: 0.8rem;
   color: var(--muted);
@@ -2318,4 +2160,67 @@ main:has(.chat-shell) {
   display: block;
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* ---- Data page -------------------------------------------------------------------------------------- */
+
+.data-card {
+  margin-bottom: 16px;
+}
+.data-card > * + * {
+  margin-top: 10px;
+}
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.folder-row > input {
+  flex: 1 1 260px;
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.warn-text {
+  color: var(--warn);
+}
+.danger {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.data-card progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.project-list {
+  list-style: none;
+  padding: 0;
+}
+.project-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
 }

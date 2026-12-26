@@ -1,2 +1,0 @@
-# Optional cross-encoder reranker. Then set RAG_RERANKER to a local model folder.
-sentence-transformers

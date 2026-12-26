@@ -1,0 +1,32 @@
+{
+  "_about": "Optional retrieval settings and synonyms per project. Keys are dataset or workspace names (case does not matter). A project without an entry uses the defaults in rag/retrieval.py. 'settings' overrides those defaults; 'synonyms' are groups of terms that mean the same. Measure a change with rag.evaluate before keeping it: docs/LAB.md, exercise 5.",
+  "mas610": {
+    "settings": {
+      "lexical": 0.0,
+      "acronym_idf": true,
+      "synonyms": true
+    },
+    "synonyms": [
+      [
+        "MAS",
+        "the Authority",
+        "Monetary Authority of Singapore"
+      ],
+      [
+        "SSIC",
+        "Singapore Standard Industrial Classification"
+      ],
+      [
+        "NBFI",
+        "Non-Bank Financial Institution",
+        "Non-Bank Financial Institutions"
+      ],
+      [
+        "PSE",
+        "Public Sector Entity",
+        "Public Sector Entities"
+      ]
+    ],
+    "_why": "Measured on data/questions/mas610.json: rarity-weighted acronyms, synonyms and no BM25 put the right passage in the top 5 for every scored question (recall@5 1.000 against 0.909)."
+  }
+}

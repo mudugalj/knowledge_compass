@@ -1,16 +1,17 @@
-// Thin wrappers over the FastAPI endpoints. Every call throws ApiError with a readable message.
+// Thin wrappers over the Flask endpoints (backend/app.py). Every call throws ApiError with a readable message.
 import type {
   AskBody,
-  DesignDoc,
-  DesignDocSummary,
-  ExperimentReport,
-  ExperimentSummary,
+  BuildState,
+  Doc,
+  DocSummary,
+  FolderList,
   ModelList,
+  Project,
   RetrievalOptions,
   RunEvent,
   RunSummary,
   SavedRun,
-  Workspace,
+  ScanResult,
 } from "./types";
 
 export class ApiError extends Error {
@@ -54,8 +55,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, body: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 export const api = {
-  health: () => request<{ ok: boolean; models_loaded: string[] }>("/api/health"),
-  workspaces: () => request<Workspace[]>("/api/workspaces"),
+  projects: () => request<Project[]>("/api/projects"),
+  deleteProject: (name: string) => request<{ ok: boolean }>(`/api/projects/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  saveWorkspace: (name: string, datasets: string[]) => post<{ ok: boolean }>("/api/workspaces", { name, datasets }),
+  folders: () => request<FolderList>("/api/folders"),
+  scan: (folder: string) => post<ScanResult>("/api/scan", { folder }),
+  build: (folder: string, name: string, choices: Record<string, { use: string; chunking: string }>) =>
+    post<BuildState>("/api/build", { folder, name, choices }),
+  buildState: () => request<BuildState>("/api/build"),
   models: (scope: string) => request<ModelList>(`/api/models?scope=${encodeURIComponent(scope)}`),
   retrieval: (scope = "") =>
     request<RetrievalOptions>(`/api/settings/retrieval${scope ? `?scope=${encodeURIComponent(scope)}` : ""}`),
@@ -64,10 +71,8 @@ export const api = {
     post<{ ok: boolean }>(`/api/runs/${encodeURIComponent(id)}/approve`, { evidence_ids: evidenceIds }),
   runs: () => request<RunSummary[]>("/api/runs"),
   run: (id: string) => request<SavedRun>(`/api/runs/${encodeURIComponent(id)}`),
-  experiments: () => request<ExperimentSummary[]>("/api/experiments"),
-  experiment: (name: string) => request<ExperimentReport>(`/api/experiments/${encodeURIComponent(name)}`),
-  designDocs: () => request<DesignDocSummary[]>("/api/design"),
-  designDoc: (name: string) => request<DesignDoc>(`/api/design/${encodeURIComponent(name)}`),
+  docs: () => request<DocSummary[]>("/api/docs"),
+  doc: (name: string) => request<Doc>(`/api/docs/${encodeURIComponent(name)}`),
 };
 
 /**

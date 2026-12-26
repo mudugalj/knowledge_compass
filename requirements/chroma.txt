@@ -1,2 +1,0 @@
-# Optional persistent vector backend.
-chromadb>=1.5.9,<2

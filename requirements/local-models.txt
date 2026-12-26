@@ -1,7 +1,0 @@
-# Standalone inference from GGUF and Safetensors.
-llama-cpp-python>=0.3.38,<0.4
-torch>=2.6
-transformers>=5.3,<6
-safetensors>=0.5
-pillow
-torchvision

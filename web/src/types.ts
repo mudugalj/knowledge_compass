@@ -1,4 +1,4 @@
-// Shapes of the FastAPI contract (server/runs.py, server/app.py, rag_core/tracing.py).
+// Shapes of the API (backend/app.py, backend/runs.py, rag/tracing.py).
 
 export type SpanKind = "run" | "stage" | "model" | "tool" | "check" | "store";
 export type SpanStatus = "running" | "ok" | "error" | "skipped";
@@ -18,7 +18,7 @@ export interface Span {
   error: string;
 }
 
-export type EvidenceKind = "passage" | "sql" | "cell" | "table" | "impact";
+export type EvidenceKind = "passage" | "sql" | "cell" | "table";
 
 export interface EvidenceCard {
   id: string;
@@ -62,7 +62,6 @@ export interface RunSummary {
   model: string;
   status: RunStatus;
   created: number;
-  agent: boolean;
   retrieval: string;
   totals: Totals | null;
   conversation?: string;
@@ -98,7 +97,6 @@ export interface SavedRun extends RunSummary {
   answer: string;
   citations: string[];
   flags: string[];
-  agent_steps: unknown[];
   error: string;
   notes: string[];
   spans: Span[];
@@ -138,28 +136,60 @@ export interface RetrievalSettings {
   acronym_idf: boolean;
   keep_codes: boolean;
   bm25_scope: string;
-  /** Synonym groups from retrieval_profiles.json count as matches (MAS = the Authority). */
+  /** Synonym groups from rag/profiles.json count as matches. */
   synonyms: boolean;
 }
 
 export interface RetrievalOptions {
   defaults: RetrievalSettings;
-  /** "dataset profile" when retrieval_profiles.json has settings for the workspace, else "defaults". */
+  /** "project profile" when rag/profiles.json has settings for the project, else "defaults". */
   source?: string;
   decompose: string[];
   rewrite: string[];
   reranker: string;
 }
 
-export interface Workspace {
+/** A built folder ("dataset") or a named group of them ("workspace"). */
+export interface Project {
   name: string;
   kind: "workspace" | "dataset";
   datasets: string[];
   ready: boolean;
-  missing: string[];
-  agent: string;
-  assistants: string[];
-  sources?: number;
+  issues: string[];
+  folder?: string;
+  files?: number;
+}
+
+export interface FolderList {
+  root: string;
+  strategies: string[];
+  folders: { name: string; path: string; project: string }[];
+}
+
+export interface ScanFile {
+  label: string;
+  format: string;
+  use: string;
+  uses: string[];
+  rows: number | null;
+  chunking: string;
+  note: string;
+}
+
+export interface ScanResult {
+  folder: string;
+  name: string;
+  files: ScanFile[];
+  notes: string[];
+}
+
+export interface BuildState {
+  status: "idle" | "running" | "done" | "error";
+  name?: string;
+  message?: string;
+  fraction?: number;
+  error?: string;
+  results?: { label: string; status: string; passages: number; tables: number; detail: string }[];
 }
 
 export interface ModelOption {
@@ -181,8 +211,6 @@ export interface AskBody {
   question: string;
   model: string;
   limit: number;
-  /** Leave out: the question decides which agents take part. false forces plain retrieval. */
-  agent?: boolean;
   approve: "manual" | "auto";
   retrieval: Partial<RetrievalSettings>;
   /** A judge model key; leave empty for no judge. */
@@ -191,54 +219,12 @@ export interface AskBody {
   history?: { question: string; answer: string }[];
 }
 
-export interface ExperimentSummary {
-  name: string;
-  dataset: string;
-  preset: string;
-  date: string;
-  scored: number;
-}
-
-export interface PerQuestion {
-  id: string;
-  all_at: number | null;
-  first_at: number | null;
-  error: string;
-  ms: number;
-  top: string[];
-}
-
-export interface Combination {
-  name: string;
-  label: string;
-  settings: Partial<RetrievalSettings>;
-  mrr: number;
-  ms: number;
-  misses: string[];
-  misses_at_5?: string[];
-  per_question?: PerQuestion[];
-  error?: string;
-  [metric: `recall@${number}`]: number;
-}
-
-export interface ExperimentReport {
-  dataset: string;
-  questions: string;
-  preset: string;
-  date: string;
-  k: number[];
-  scored: number;
-  not_scored: { id: string; reason: string }[];
-  combinations: Combination[];
-}
-
-export interface DesignDocSummary {
-  name: string; // file stem, e.g. MAS610_CELL_AGENT
+export interface DocSummary {
+  name: string; // file stem, e.g. LAB
   title: string;
-  path?: string; // e.g. docs/MAS610_CELL_AGENT.md
-  group?: string; // design | project | experiments
+  path: string; // e.g. docs/LAB.md
 }
 
-export interface DesignDoc extends DesignDocSummary {
+export interface Doc extends DocSummary {
   markdown: string;
 }
